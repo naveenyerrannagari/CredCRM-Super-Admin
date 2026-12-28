@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 540" preserveAspectRatio="none">
+ <defs>
+  <filter id="mist" x="-30%" y="-50%" width="160%" height="200%">
+   <feTurbulence type="fractalNoise" baseFrequency=".008 .014" numOctaves="5" seed="7" result="noise"/>
+   <feDisplacementMap in="SourceGraphic" in2="noise" scale="120"/>
+   <feGaussianBlur stdDeviation="6"/>
+  </filter>
+  <radialGradient id="light" cy="18%" r="80%">
+   <stop stop-color="white"/><stop offset=".6" stop-color="#fafaff"/><stop offset="1" stop-color="#d5e7f8" stop-opacity=".25"/>
+  </radialGradient>
+  <linearGradient id="fade" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/></linearGradient>
+ </defs>
+ <g filter="url(#mist)" fill="url(#light)" opacity=".9">
+  <ellipse cx="36" cy="184" rx="134" ry="120"/>
+  <ellipse cx="220" cy="276" rx="160" ry="116"/>
+  <ellipse cx="392" cy="324" rx="132" ry="175"/>
+  <ellipse cx="1084" cy="320" rx="168" ry="124"/>
+  <ellipse cx="1248" cy="272" rx="130" ry="102"/>
+  <ellipse cx="1430" cy="328" rx="160" ry="102"/>
+  <ellipse cx="428" cy="482" rx="220" ry="160"/>
+  <ellipse cx="46" cy="484" rx="130" ry="85"/>
+  <ellipse cx="1260" cy="482" rx="164" ry="112"/>
+ </g>
+ <rect y="310" width="1440" height="230" fill="url(#fade)"/>
+</svg>

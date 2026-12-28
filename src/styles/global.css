@@ -1,0 +1,48 @@
+@import './tokens.css';
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--canvas);
+  font: var(--body)/1.5 var(--font);
+  overflow-wrap: anywhere;
+}
+a,
+button {
+  color: var(--accent);
+}
+button {
+  font: inherit;
+  font-size: var(--small);
+  padding: var(--gap-1) var(--gap-2);
+  border-radius: var(--radius);
+  cursor: pointer;
+  background: var(--surface);
+  border: var(--line);
+}
+button:hover {
+  background: var(--selected);
+}
+h1 {
+  font-size: var(--title);
+  margin: 0;
+}
+p {
+  color: var(--secondary);
+  margin-block: var(--gap-1);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.skip {
+  position: absolute;
+  transform: translateY(-120%);
+  padding: var(--gap-1);
+  background: var(--surface);
+}
+.skip:focus {
+  transform: none;
+}

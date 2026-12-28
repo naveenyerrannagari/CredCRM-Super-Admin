@@ -1,0 +1,24 @@
+export const paths = {
+  home: '/',
+  login: '/login',
+  dashboard: '/dashboard',
+  tenants: '/tenants',
+  addTenant: '/tenants/new',
+  tenantProfile: '/tenants/:tenantId',
+  demos: '/demos',
+  subscriptions: '/subscriptions',
+  plans: '/plans',
+  newPlan: '/plans/new',
+  editPlan: '/plans/:planId/edit',
+  renewals: '/renewals',
+  billing: '/billing',
+  activityLogs: '/activity-logs',
+} as const;
+
+export function tenantProfilePath(tenantId: string) {
+  return `/tenants/${encodeURIComponent(tenantId)}`;
+}
+
+export function editPlanPath(planId: string) {
+  return `/plans/${encodeURIComponent(planId)}/edit`;
+}

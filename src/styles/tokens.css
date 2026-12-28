@@ -1,0 +1,19 @@
+:root {
+  --canvas: #f6f8fb;
+  --surface: #fff;
+  --ink: #172337;
+  --secondary: #485970;
+  --line: 1px solid #dce3ed;
+  --accent: #2054a4;
+  --selected: #edf4ff;
+  --font: system-ui, sans-serif;
+  --body: 1rem;
+  --title: 1.5rem;
+  --small: 0.875rem;
+  --gap-1: 0.5rem;
+  --gap-2: 1rem;
+  --gap-3: 1.5rem;
+  --gutter: clamp(1rem, 3vw, 3rem);
+  --radius: 0.5rem;
+  --rail: clamp(12rem, 17vw, 17rem);
+}

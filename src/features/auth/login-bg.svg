@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b8d9ff" />
+      <stop offset="48%" stop-color="#d8ebff" />
+      <stop offset="100%" stop-color="#b2d4ff" />
+    </linearGradient>
+    <linearGradient id="waveTL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2c82f6" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#7ebbff" stop-opacity="0.32" />
+    </linearGradient>
+    <linearGradient id="waveTL2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9ccbff" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08" />
+    </linearGradient>
+    <linearGradient id="waveBR" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1d6be8" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#6eb2ff" stop-opacity="0.38" />
+    </linearGradient>
+    <linearGradient id="waveBR2" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8ec5ff" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#eaf4ff" stop-opacity="0.1" />
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9bc9ff" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1440" height="900" fill="url(#bg)" />
+
+  <!-- Top-left sweeping ribbons -->
+  <path d="M-60,260 C120,210 245,95 255,-40 L370,-40 C350,150 185,295 -60,340 Z" fill="url(#waveTL2)" />
+  <path d="M-40,185 C85,150 165,65 170,-40 L265,-40 C250,115 140,220 -40,255 Z" fill="url(#waveTL)" />
+  <path d="M-40,360 C165,305 320,165 430,-30" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2" />
+
+  <!-- Bottom-right sweeping ribbons -->
+  <path d="M1500,520 C1280,555 1110,695 1030,940 L1220,940 C1270,765 1375,670 1500,645 Z" fill="url(#waveBR2)" />
+  <path d="M1500,615 C1325,645 1190,760 1130,940 L1500,940 Z" fill="url(#waveBR)" />
+  <path d="M1500,450 C1240,490 1020,660 930,930" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2" />
+
+  <!-- Soft floating rounded tiles -->
+  <rect x="195" y="610" width="76" height="76" rx="18" fill="url(#tile)" transform="rotate(-12 233 648)" />
+  <rect x="135" y="255" width="44" height="44" rx="10" fill="url(#tile)" transform="rotate(8 157 277)" />
+  <rect x="1115" y="135" width="84" height="84" rx="20" fill="url(#tile)" transform="rotate(10 1157 177)" />
+  <rect x="1160" y="455" width="90" height="90" rx="22" fill="url(#tile)" transform="rotate(42 1205 500)" />
+  <rect x="330" y="740" width="38" height="38" rx="9" fill="url(#tile)" transform="rotate(24 349 759)" />
+
+  <!-- Subtle dot grids -->
+  <g fill="#7fb4f2" fill-opacity="0.35">
+    <circle cx="32" cy="400" r="4" /><circle cx="56" cy="400" r="4" /><circle cx="80" cy="400" r="4" />
+    <circle cx="32" cy="424" r="4" /><circle cx="56" cy="424" r="4" /><circle cx="80" cy="424" r="4" />
+    <circle cx="32" cy="448" r="4" /><circle cx="56" cy="448" r="4" /><circle cx="80" cy="448" r="4" />
+    <circle cx="32" cy="472" r="4" /><circle cx="56" cy="472" r="4" /><circle cx="80" cy="472" r="4" />
+    <circle cx="32" cy="496" r="4" /><circle cx="56" cy="496" r="4" /><circle cx="80" cy="496" r="4" />
+    <circle cx="32" cy="520" r="4" /><circle cx="56" cy="520" r="4" /><circle cx="80" cy="520" r="4" />
+
+    <circle cx="1360" cy="90" r="4" /><circle cx="1384" cy="90" r="4" /><circle cx="1408" cy="90" r="4" />
+    <circle cx="1360" cy="114" r="4" /><circle cx="1384" cy="114" r="4" /><circle cx="1408" cy="114" r="4" />
+    <circle cx="1360" cy="138" r="4" /><circle cx="1384" cy="138" r="4" /><circle cx="1408" cy="138" r="4" />
+    <circle cx="1360" cy="162" r="4" /><circle cx="1384" cy="162" r="4" /><circle cx="1408" cy="162" r="4" />
+    <circle cx="1360" cy="186" r="4" /><circle cx="1384" cy="186" r="4" /><circle cx="1408" cy="186" r="4" />
+
+    <circle cx="1095" cy="615" r="4" /><circle cx="1119" cy="615" r="4" /><circle cx="1143" cy="615" r="4" />
+    <circle cx="1095" cy="639" r="4" /><circle cx="1119" cy="639" r="4" /><circle cx="1143" cy="639" r="4" />
+    <circle cx="1095" cy="663" r="4" /><circle cx="1119" cy="663" r="4" /><circle cx="1143" cy="663" r="4" />
+  </g>
+</svg>
