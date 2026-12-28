@@ -62,7 +62,16 @@ export const routes: RouteObject[] = [
         path: paths.addTenant,
         element: (
           <Suspense fallback={<Loading />}>
-            <AddTenantPage />
+            <AddTenantPage mode="create" />
+          </Suspense>
+        ),
+        errorElement: <RouteError />,
+      },
+      {
+        path: paths.editTenant,
+        element: (
+          <Suspense fallback={<Loading />}>
+            <AddTenantPage mode="edit" />
           </Suspense>
         ),
         errorElement: <RouteError />,

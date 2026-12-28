@@ -107,14 +107,22 @@ export default function TenantAccountsPage() {
   const navigate = useNavigate();
   const { data, update } = useTenantAccounts();
   const [created, setCreated] = useState(() => data.find((row) => row.id === state?.createdId));
+  const [updated, setUpdated] = useState(() => data.find((row) => row.id === state?.updatedId));
   useEffect(() => {
-    if (state?.createdId) void navigate(paths.tenants, { replace: true, state: null });
+    if (state?.createdId || state?.updatedId) {
+      void navigate(paths.tenants, { replace: true, state: null });
+    }
   }, [state, navigate]);
   useEffect(() => {
     if (!created) return;
     const timer = setTimeout(() => setCreated(undefined), 5500);
     return () => clearTimeout(timer);
   }, [created]);
+  useEffect(() => {
+    if (!updated) return;
+    const timer = setTimeout(() => setUpdated(undefined), 5500);
+    return () => clearTimeout(timer);
+  }, [updated]);
   // A new sidebar navigation always starts in list view, including a repeat click on Tenants.
   const [gridKey, setGridKey] = useState<string | null>(null);
   const grid = gridKey === key;
@@ -125,7 +133,7 @@ export default function TenantAccountsPage() {
   const [filters, setFilters] = useState(() =>
     created && created.status !== 'Active' ? { ...defaults, status: '' } : defaults,
   );
-  const { register, handleSubmit, reset } = useValidatedForm(filtersSchema, filters);
+  const { register, handleSubmit, reset, getValues } = useValidatedForm(filtersSchema, filters);
   const matches = data.filter((r) => {
     const text = (r.name + ' ' + r.id).toLowerCase();
     return (
@@ -162,6 +170,10 @@ export default function TenantAccountsPage() {
     if (dialog) update(dialog.account.id, values);
     setDialog(null);
   }
+  function updateStatus(row: Account, status: Account['status']) {
+    const { id, ...rest } = row;
+    update(id, { ...rest, status });
+  }
   const View = grid ? AccountGrid : AccountList;
   return (
     <div className="ta">
@@ -175,6 +187,20 @@ export default function TenantAccountsPage() {
             </small>
           </div>
           <button aria-label="Dismiss notification" onClick={() => setCreated(undefined)}>
+            ×
+          </button>
+        </div>
+      )}
+      {updated && (
+        <div className="ta-created" role="status">
+          <Icon name="active" size={24} />
+          <div>
+            <strong>Tenant Account is Updated</strong>
+            <small>
+              {updated.name} · {updated.id}
+            </small>
+          </div>
+          <button aria-label="Dismiss notification" onClick={() => setUpdated(undefined)}>
             ×
           </button>
         </div>
@@ -234,12 +260,21 @@ export default function TenantAccountsPage() {
             type="search"
             aria-label="Search name or ID"
             placeholder="Search name or ID"
-            {...register('query')}
+            {...register('query', {
+              onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+                apply({ ...getValues(), query: e.target.value }),
+            })}
           />
         </label>
         {fields.map(({ key, label, options }) => (
           <label key={key}>
-            <select aria-label={label} {...register(key)}>
+            <select
+              aria-label={label}
+              {...register(key, {
+                onChange: (e: React.ChangeEvent<HTMLSelectElement>) =>
+                  apply({ ...getValues(), [key]: e.target.value }),
+              })}
+            >
               <option value="">{label}</option>
               {options.map((option) => (
                 <option key={option} value={option}>
@@ -258,7 +293,14 @@ export default function TenantAccountsPage() {
       </form>
       {matches.length ? (
         <div className={grid ? 'ta-results' : 'ta-results ta-list'}>
-          <View rows={rows} selected={selected} toggle={toggle} open={setDialog} />
+          <View
+            rows={rows}
+            selected={selected}
+            toggle={toggle}
+            open={setDialog}
+            onStatusChange={updateStatus}
+            exportRow={(row) => exportAccounts([row])}
+          />
           <Pagination page={current} total={matches.length} go={setPage} />
         </div>
       ) : (

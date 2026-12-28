@@ -235,6 +235,14 @@ export default function SubscriptionsPage() {
     setSelectedWallet([]);
   }
 
+  function updateFilter<K extends keyof Filters>(key: K, value: Filters[K]) {
+    const next = { ...draftFilters, [key]: value };
+    setDraftFilters(next);
+    setAppliedFilters(next);
+    setPage(1);
+    setSelectedSubs([]);
+  }
+
   function apply(e: React.FormEvent) {
     e.preventDefault();
     setAppliedFilters(draftFilters);
@@ -387,14 +395,14 @@ export default function SubscriptionsPage() {
                 aria-label="Business, ID or payment"
                 placeholder="Business, ID or payment"
                 value={draftFilters.query}
-                onChange={(e) => setDraftFilters({ ...draftFilters, query: e.target.value })}
+                onChange={(e) => updateFilter('query', e.target.value)}
               />
             </label>
 
             <select
               aria-label="All statuses"
               value={draftFilters.status}
-              onChange={(e) => setDraftFilters({ ...draftFilters, status: e.target.value })}
+              onChange={(e) => updateFilter('status', e.target.value)}
             >
               <option value="">All statuses</option>
               {subscriptionStatuses.map((s) => (
@@ -406,7 +414,7 @@ export default function SubscriptionsPage() {
             <select
               aria-label="All plans"
               value={draftFilters.plan}
-              onChange={(e) => setDraftFilters({ ...draftFilters, plan: e.target.value })}
+              onChange={(e) => updateFilter('plan', e.target.value)}
             >
               <option value="">All plans</option>
               {subscriptionPlans.map((p) => (
@@ -418,7 +426,7 @@ export default function SubscriptionsPage() {
             <select
               aria-label="All gateways"
               value={draftFilters.gateway}
-              onChange={(e) => setDraftFilters({ ...draftFilters, gateway: e.target.value })}
+              onChange={(e) => updateFilter('gateway', e.target.value)}
             >
               <option value="">All gateways</option>
               {subscriptionGateways.map((g) => (
@@ -430,7 +438,7 @@ export default function SubscriptionsPage() {
             <select
               aria-label="Assigned to"
               value={draftFilters.owner}
-              onChange={(e) => setDraftFilters({ ...draftFilters, owner: e.target.value })}
+              onChange={(e) => updateFilter('owner', e.target.value)}
             >
               <option value="">Assigned to</option>
               {subscriptionOwners.map((o) => (
@@ -442,7 +450,7 @@ export default function SubscriptionsPage() {
             <select
               aria-label="All cycles"
               value={draftFilters.cycle}
-              onChange={(e) => setDraftFilters({ ...draftFilters, cycle: e.target.value })}
+              onChange={(e) => updateFilter('cycle', e.target.value)}
             >
               <option value="">All cycles</option>
               {subscriptionCycles.map((c) => (

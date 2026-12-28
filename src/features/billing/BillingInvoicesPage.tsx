@@ -170,6 +170,14 @@ export default function BillingInvoicesPage() {
       }),
     ) + 1;
 
+  function updateFilter<K extends keyof Filters>(key: K, value: Filters[K]) {
+    const next = { ...draft, [key]: value };
+    setDraft(next);
+    setApplied(next);
+    setPage(1);
+    setSelectedIds([]);
+  }
+
   function applyFilters(e: React.FormEvent) {
     e.preventDefault();
     setApplied(draft);
@@ -341,13 +349,13 @@ export default function BillingInvoicesPage() {
               aria-label="Business, invoice number or GSTIN"
               placeholder="Business, invoice number or GSTIN"
               value={draft.query}
-              onChange={(e) => setDraft({ ...draft, query: e.target.value })}
+              onChange={(e) => updateFilter('query', e.target.value)}
             />
           </label>
           <select
             aria-label="All plans"
             value={draft.plan}
-            onChange={(e) => setDraft({ ...draft, plan: e.target.value })}
+            onChange={(e) => updateFilter('plan', e.target.value)}
           >
             <option value="">All plans</option>
             <option value="Basic">Basic</option>
@@ -357,7 +365,7 @@ export default function BillingInvoicesPage() {
           <select
             aria-label="All statuses"
             value={draft.status}
-            onChange={(e) => setDraft({ ...draft, status: e.target.value })}
+            onChange={(e) => updateFilter('status', e.target.value)}
           >
             <option value="">All statuses</option>
             <option value="Paid">Paid</option>
@@ -367,7 +375,7 @@ export default function BillingInvoicesPage() {
           <select
             aria-label="Billing cycle"
             value={draft.cycle}
-            onChange={(e) => setDraft({ ...draft, cycle: e.target.value })}
+            onChange={(e) => updateFilter('cycle', e.target.value)}
           >
             <option value="">Billing cycle</option>
             <option value="Monthly">Monthly</option>

@@ -206,6 +206,13 @@ export default function ActivityLogsPage() {
   const startIdx = (currentPage - 1) * pageSize;
   const visible = filtered.slice(startIdx, startIdx + pageSize);
 
+  function updateFilter<K extends keyof Filters>(key: K, value: Filters[K]) {
+    const next = { ...draft, [key]: value };
+    setDraft(next);
+    setApplied(next);
+    setPage(1);
+  }
+
   function applyFilters(e: React.FormEvent) {
     e.preventDefault();
     setApplied(draft);
@@ -327,13 +334,13 @@ export default function ActivityLogsPage() {
               aria-label="Search tenant or activity"
               placeholder="Search tenant or activity..."
               value={draft.query}
-              onChange={(e) => setDraft({ ...draft, query: e.target.value })}
+              onChange={(e) => updateFilter('query', e.target.value)}
             />
           </label>
           <select
             aria-label="All roles"
             value={draft.role}
-            onChange={(e) => setDraft({ ...draft, role: e.target.value })}
+            onChange={(e) => updateFilter('role', e.target.value)}
           >
             <option value="">All roles</option>
             <option value="Super Admin">Super Admin</option>
@@ -343,7 +350,7 @@ export default function ActivityLogsPage() {
           <select
             aria-label="All actions"
             value={draft.action}
-            onChange={(e) => setDraft({ ...draft, action: e.target.value })}
+            onChange={(e) => updateFilter('action', e.target.value)}
           >
             <option value="">All actions</option>
             {actions.map((action) => (
@@ -355,7 +362,7 @@ export default function ActivityLogsPage() {
           <select
             aria-label="All statuses"
             value={draft.status}
-            onChange={(e) => setDraft({ ...draft, status: e.target.value })}
+            onChange={(e) => updateFilter('status', e.target.value)}
           >
             <option value="">All statuses</option>
             <option value="Success">Success</option>

@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { tenantProfilePath } from '../../app/paths';
+import { editTenantPath, tenantProfilePath } from '../../app/paths';
 import { Icon } from '../../shared/components/Icon';
 import type { Account } from './tenants.mock';
 import type { DialogState } from './AccountDialog';
@@ -9,6 +10,8 @@ type Props = {
   selected: string[];
   toggle: (rows: Account[]) => void;
   open: (state: DialogState) => void;
+  onStatusChange: (row: Account, status: Account['status']) => void;
+  exportRow: (row: Account) => void;
 };
 const money = (n: number, decimals = 0) =>
   '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: 2 });
@@ -30,24 +33,136 @@ function Seats({ row, grid = false }: { row: Account; grid?: boolean }) {
 function Actions({
   row,
   open,
+  isSelected,
+  toggle,
+  onStatusChange,
+  exportRow,
   grid = false,
 }: {
   row: Account;
   open: Props['open'];
+  isSelected: boolean;
+  toggle: Props['toggle'];
+  onStatusChange: Props['onStatusChange'];
+  exportRow: Props['exportRow'];
   grid?: boolean;
 }) {
+  const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [openUp, setOpenUp] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function handlePointerDown(event: PointerEvent) {
+      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOpen(false);
+    }
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  function toggleMenu(event: React.MouseEvent<HTMLButtonElement>) {
+    event.stopPropagation();
+    if (!menuOpen) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      setOpenUp(window.innerHeight - rect.bottom < 210);
+    }
+    setMenuOpen((prev) => !prev);
+  }
+
   return (
     <div className="ta-actions">
       <button onClick={() => open({ mode: 'view', account: row })}>
         {grid ? 'View details' : 'View'}
       </button>
       <button onClick={() => open({ mode: 'manage', account: row })}>Manage</button>
-      <button
-        aria-label={'More actions for ' + row.name}
-        onClick={() => open({ mode: 'more', account: row })}
-      >
-        <Icon name="more" />
-      </button>
+      <div className="ta-more-wrap" ref={wrapRef}>
+        <button
+          type="button"
+          className="ta-more-trigger"
+          aria-label={'More actions for ' + row.name}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          onClick={toggleMenu}
+        >
+          <Icon name="more" />
+        </button>
+        {menuOpen && (
+          <div
+            className={openUp ? 'ta-more-menu up' : 'ta-more-menu'}
+            role="menu"
+            aria-label={'Actions for ' + row.name}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false);
+                void navigate(editTenantPath(row.id));
+              }}
+            >
+              Edit tenant
+            </button>
+            {row.status !== 'Active' && (
+              <button
+                type="button"
+                role="menuitem"
+                className="ta-menu-active"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onStatusChange(row, 'Active');
+                }}
+              >
+                Set Active
+              </button>
+            )}
+            {row.status !== 'Inactive' && (
+              <button
+                type="button"
+                role="menuitem"
+                className="ta-menu-inactive"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onStatusChange(row, 'Inactive');
+                }}
+              >
+                Set Inactive
+              </button>
+            )}
+            <hr />
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false);
+                toggle([row]);
+              }}
+            >
+              {isSelected ? 'Deselect tenant' : 'Select tenant'}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false);
+                exportRow(row);
+              }}
+            >
+              Export tenant CSV
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -69,7 +184,7 @@ function Status({ row }: { row: Account }) {
     </div>
   );
 }
-export function AccountList({ rows, selected, toggle, open }: Props) {
+export function AccountList({ rows, selected, toggle, open, onStatusChange, exportRow }: Props) {
   const navigate = useNavigate();
   const count = rows.filter((row) => selected.includes(row.id)).length;
   return (
@@ -148,7 +263,14 @@ export function AccountList({ rows, selected, toggle, open }: Props) {
               <td data-label="Wallet">{money(row.wallet)}</td>
               <td data-label="Assigned to">{row.owner}</td>
               <td>
-                <Actions row={row} open={open} />
+                <Actions
+                  row={row}
+                  open={open}
+                  isSelected={selected.includes(row.id)}
+                  toggle={toggle}
+                  onStatusChange={onStatusChange}
+                  exportRow={exportRow}
+                />
               </td>
             </tr>
           ))}
@@ -157,7 +279,7 @@ export function AccountList({ rows, selected, toggle, open }: Props) {
     </div>
   );
 }
-export function AccountGrid({ rows, selected, toggle, open }: Props) {
+export function AccountGrid({ rows, selected, toggle, open, onStatusChange, exportRow }: Props) {
   const navigate = useNavigate();
   return (
     <div className="ta-grid">
@@ -215,7 +337,15 @@ export function AccountGrid({ rows, selected, toggle, open }: Props) {
               {row.owner}
               <span>Wallet {money(row.wallet)}</span>
             </div>
-            <Actions row={row} open={open} grid />
+            <Actions
+              row={row}
+              open={open}
+              isSelected={checked}
+              toggle={toggle}
+              onStatusChange={onStatusChange}
+              exportRow={exportRow}
+              grid
+            />
           </article>
         );
       })}

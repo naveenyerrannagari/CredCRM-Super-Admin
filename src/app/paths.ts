@@ -4,6 +4,7 @@ export const paths = {
   dashboard: '/dashboard',
   tenants: '/tenants',
   addTenant: '/tenants/new',
+  editTenant: '/tenants/:tenantId/edit',
   tenantProfile: '/tenants/:tenantId',
   demos: '/demos',
   subscriptions: '/subscriptions',
@@ -17,6 +18,10 @@ export const paths = {
 
 export function tenantProfilePath(tenantId: string) {
   return `/tenants/${encodeURIComponent(tenantId)}`;
+}
+
+export function editTenantPath(tenantId: string) {
+  return `/tenants/${encodeURIComponent(tenantId)}/edit`;
 }
 
 export function editPlanPath(planId: string) {

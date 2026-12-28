@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { paths } from '../../app/paths';
 import { Icon } from '../../shared/components/Icon';
 import { PageHeader } from '../../shared/components/PageHeader';
 import { useValidatedForm } from '../../shared/forms/useValidatedForm';
-import { offers, owners, regions } from './tenants.mock';
+import { tenantProfiles } from './tenantProfile.mock';
+import { offers, owners, regions, type Account } from './tenants.mock';
 import { useTenantAccounts } from './useTenantAccounts';
 import './add-tenant.css';
 
@@ -32,7 +33,7 @@ const schema = z.object({
     .regex(/^(?:\d+(?:\.\d{1,2})?)?$/, 'Enter a non-negative amount with up to two decimals.')
     .transform(Number)
     .pipe(z.number().finite()),
-  status: z.enum(['Active', 'Pending Approval / On Hold']),
+  status: z.enum(['Active', 'Inactive', 'Pending Approval / On Hold']),
   logo: z.instanceof(File).optional(),
 });
 const contactFields = [
@@ -136,37 +137,122 @@ function LogoUpload({ onChange }: { onChange: (file?: File) => void }) {
     </div>
   );
 }
-export default function AddTenantPage() {
+export default function AddTenantPage({ mode = 'create' }: { mode?: 'create' | 'edit' }) {
+  const isEdit = mode === 'edit';
+  const { tenantId } = useParams();
   const navigate = useNavigate();
   const { setSearch } = useOutletContext<{ setSearch: (v: string) => void }>();
-  const { create } = useTenantAccounts();
+  const { data, create, update } = useTenantAccounts();
+  const existing = isEdit ? data.find((row) => row.id === tenantId) : undefined;
+  const seedProfile = existing ? tenantProfiles[existing.id] : undefined;
+
   useEffect(() => {
     document.documentElement.scrollTo?.(0, 0);
   }, []);
+
+  if (isEdit && !existing) {
+    return (
+      <div className="nt">
+        <PageHeader
+          title="Tenant not found"
+          backTo={paths.tenants}
+          backLabel="Back to Tenants"
+          breadcrumbs={[
+            { label: 'Dashboard', to: paths.dashboard },
+            { label: 'Tenants', to: paths.tenants },
+            { label: 'Edit Tenant' },
+          ]}
+        />
+        <section>
+          <p>We could not find a tenant account with ID {tenantId}.</p>
+          <Link to={paths.tenants}>Back to Tenants</Link>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <TenantForm
+      key={isEdit ? existing!.id : 'create'}
+      mode={mode}
+      existing={existing}
+      seedProfile={seedProfile}
+      onCreate={create}
+      onUpdate={update}
+      setSearch={setSearch}
+      navigate={navigate}
+    />
+  );
+}
+
+function TenantForm({
+  mode,
+  existing,
+  seedProfile,
+  onCreate,
+  onUpdate,
+  setSearch,
+  navigate,
+}: {
+  mode: 'create' | 'edit';
+  existing?: Account;
+  seedProfile?: (typeof tenantProfiles)[string];
+  onCreate: (values: Omit<Account, 'id'>) => string;
+  onUpdate: (id: string, values: Omit<Account, 'id'>) => void;
+  setSearch: (v: string) => void;
+  navigate: ReturnType<typeof useNavigate>;
+}) {
+  const isEdit = mode === 'edit';
+  const rawMobile = existing?.details?.mobile ?? seedProfile?.mobile ?? '';
+  const initialMobile = /^\d{10}$/.test(rawMobile) ? rawMobile : '';
+  const initialOfferIdx = existing
+    ? Math.max(0, offers.indexOf(existing.offer))
+    : offers.findIndex((o) => o.plan === 'Free Trial');
+
   const {
     register,
     handleSubmit,
     setValue,
     formState: { errors, isSubmitting },
   } = useValidatedForm(schema, {
-    name: '',
-    contact: '',
-    mobile: '',
-    dialCode: '+91',
-    email: '',
-    gstin: '',
-    city: '',
-    region: '',
-    address: '',
-    plan: String(offers.findIndex((o) => o.plan === 'Free Trial')),
-    owner: owners[0],
-    wallet: '',
-    apiAccess: true,
-    status: 'Active',
+    name: existing?.name ?? '',
+    contact: existing?.details?.contact ?? seedProfile?.contactName ?? '',
+    mobile: initialMobile,
+    dialCode: existing?.details?.dialCode ?? '+91',
+    email: existing?.details?.email ?? seedProfile?.email ?? '',
+    gstin: existing?.details?.gstin ?? seedProfile?.gstin ?? '',
+    city: existing?.details?.city ?? seedProfile?.city ?? '',
+    region: existing?.details?.region ?? seedProfile?.region ?? '',
+    address: existing?.details?.address ?? '',
+    plan: String(initialOfferIdx),
+    owner: existing?.owner ?? owners[0],
+    wallet: existing ? String(existing.wallet) : '',
+    apiAccess: existing?.details?.apiAccess ?? seedProfile?.apiAccess ?? true,
+    status: existing?.status ?? 'Active',
   });
+
   const submit = handleSubmit(async ({ name, owner, plan, wallet, status, ...details }) => {
     const offer = offers[Number(plan)]!;
-    const createdId = create({
+    if (isEdit && existing) {
+      onUpdate(existing.id, {
+        name,
+        owner,
+        wallet,
+        status,
+        offer,
+        details: { ...details, logo: details.logo ?? existing.details?.logo },
+        digits: details.mobile.slice(-4),
+        used: existing.used,
+        seats: existing.seats,
+        remark: existing.remark,
+        days: offer.plan === 'Free Trial' ? existing.days || 7 : 0,
+      });
+      setSearch('');
+      document.documentElement.scrollTo?.(0, 0);
+      await navigate(paths.tenants, { replace: true, state: { updatedId: existing.id } });
+      return;
+    }
+    const createdId = onCreate({
       name,
       owner,
       wallet,
@@ -183,22 +269,29 @@ export default function AddTenantPage() {
     document.documentElement.scrollTo?.(0, 0);
     await navigate(paths.tenants, { replace: true, state: { createdId } });
   });
+
+  const managerOptions =
+    isEdit && existing?.owner === 'Unassigned'
+      ? owners
+      : owners.filter((owner) => owner !== 'Unassigned');
+
   return (
     <form className="nt" noValidate onSubmit={submit}>
       <PageHeader
-        title="Add New Tenant"
+        title={isEdit ? 'Edit Tenant' : 'Add New Tenant'}
         backTo={paths.tenants}
         backLabel="Back to Tenants"
-        badge={<span className="nt-badge">New Tenant Onboarding</span>}
+        badge={<span className="nt-badge">{isEdit ? existing!.id : 'New Tenant Onboarding'}</span>}
         breadcrumbs={[
           { label: 'Dashboard', to: paths.dashboard },
           { label: 'Tenants', to: paths.tenants },
-          { label: 'Add New Tenant' },
+          { label: isEdit ? 'Edit Tenant' : 'Add New Tenant' },
         ]}
       />
       <p>
-        Enter the business details, contact information, subscription plan and onboarding settings
-        to create a tenant account.
+        {isEdit
+          ? 'Update the business details, contact information, subscription plan and account settings.'
+          : 'Enter the business details, contact information, subscription plan and onboarding settings to create a tenant account.'}
       </p>
       <section>
         <h2>Business &amp; Contact Details</h2>
@@ -274,11 +367,9 @@ export default function AddTenantPage() {
               Assigned Account Manager <b aria-hidden="true">*</b>
             </label>
             <select id="nt-manager" required {...register('owner')}>
-              {owners
-                .filter((owner) => owner !== 'Unassigned')
-                .map((owner) => (
-                  <option key={owner}>{owner}</option>
-                ))}
+              {managerOptions.map((owner) => (
+                <option key={owner}>{owner}</option>
+              ))}
             </select>
           </div>
           <div>
@@ -289,7 +380,9 @@ export default function AddTenantPage() {
             </label>
           </div>
           <div>
-            <label htmlFor="nt-wallet">Initial Wallet Deposit (₹)</label>
+            <label htmlFor="nt-wallet">
+              {isEdit ? 'Wallet Balance (₹)' : 'Initial Wallet Deposit (₹)'}
+            </label>
             <input
               id="nt-wallet"
               inputMode="decimal"
@@ -300,11 +393,17 @@ export default function AddTenantPage() {
             {errors.wallet && <small role="alert">{errors.wallet.message}</small>}
           </div>
           <fieldset>
-            <legend>Onboarding Status</legend>
+            <legend>{isEdit ? 'Account Status' : 'Onboarding Status'}</legend>
             <label>
               <input type="radio" value="Active" {...register('status')} />
-              Active (onboard immediately)
+              {isEdit ? 'Active' : 'Active (onboard immediately)'}
             </label>
+            {isEdit && (
+              <label>
+                <input type="radio" value="Inactive" {...register('status')} />
+                Inactive
+              </label>
+            )}
             <label>
               <input type="radio" value="Pending Approval / On Hold" {...register('status')} />
               Pending Approval / On Hold
@@ -315,11 +414,13 @@ export default function AddTenantPage() {
       <footer>
         <p>
           <Icon name="info" />
-          Mock onboarding only. Welcome emails and live API access are disabled.
+          {isEdit
+            ? 'Mock updates only. Changes are saved in the current session.'
+            : 'Mock onboarding only. Welcome emails and live API access are disabled.'}
         </p>
         <button type="submit" disabled={isSubmitting}>
-          <Icon name="plus" />
-          Create Tenant Account
+          <Icon name={isEdit ? 'check' : 'plus'} />
+          {isEdit ? 'Save Changes' : 'Create Tenant Account'}
         </button>
         <Link to={paths.tenants}>Cancel</Link>
       </footer>

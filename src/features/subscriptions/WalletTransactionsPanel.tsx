@@ -81,27 +81,38 @@ export function WalletTransactionsPanel({
 
   const methods = [...new Set(rows.map((r) => r.method))];
 
-  const filtered = rows.filter((tx) => {
-    const haystack = [tx.id, tx.businessName, tx.referenceId, tx.purpose, tx.description, tx.method]
-      .join(' ')
-      .toLowerCase();
-    const matchesSearch = [globalSearch, applied.query].every((term) =>
-      haystack.includes(term.trim().toLowerCase()),
-    );
-    const matchesAmount =
-      !applied.amountRange ||
-      (applied.amountRange === 'under500' && tx.amount < 500) ||
-      (applied.amountRange === '500to2500' && tx.amount >= 500 && tx.amount <= 2500) ||
-      (applied.amountRange === 'above2500' && tx.amount > 2500);
-    return (
-      matchesSearch &&
-      (!applied.type || tx.type === applied.type) &&
-      (!applied.method || tx.method === applied.method) &&
-      (!applied.status || tx.status === applied.status) &&
-      (!applied.owner || tx.owner === applied.owner) &&
-      matchesAmount
-    );
-  });
+  function filterRows(criteria: WalletFilters) {
+    return rows.filter((tx) => {
+      const haystack = [
+        tx.id,
+        tx.businessName,
+        tx.referenceId,
+        tx.purpose,
+        tx.description,
+        tx.method,
+      ]
+        .join(' ')
+        .toLowerCase();
+      const matchesSearch = [globalSearch, criteria.query].every((term) =>
+        haystack.includes(term.trim().toLowerCase()),
+      );
+      const matchesAmount =
+        !criteria.amountRange ||
+        (criteria.amountRange === 'under500' && tx.amount < 500) ||
+        (criteria.amountRange === '500to2500' && tx.amount >= 500 && tx.amount <= 2500) ||
+        (criteria.amountRange === 'above2500' && tx.amount > 2500);
+      return (
+        matchesSearch &&
+        (!criteria.type || tx.type === criteria.type) &&
+        (!criteria.method || tx.method === criteria.method) &&
+        (!criteria.status || tx.status === criteria.status) &&
+        (!criteria.owner || tx.owner === criteria.owner) &&
+        matchesAmount
+      );
+    });
+  }
+
+  const filtered = filterRows(applied);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -124,12 +135,21 @@ export function WalletTransactionsPanel({
     );
   }
 
+  function updateFilter<K extends keyof WalletFilters>(key: K, value: WalletFilters[K]) {
+    const next = { ...draft, [key]: value };
+    setDraft(next);
+    setApplied(next);
+    setPage(1);
+    onSelectionChange([]);
+    onFilteredChange?.(filterRows(next));
+  }
+
   function applyFilters(e: React.FormEvent) {
     e.preventDefault();
     setApplied(draft);
     setPage(1);
     onSelectionChange([]);
-    onFilteredChange?.(filtered);
+    onFilteredChange?.(filterRows(draft));
   }
 
   function resetFilters() {
@@ -195,7 +215,7 @@ export function WalletTransactionsPanel({
             aria-label="Search tenant, ID or remark"
             placeholder="Search tenant, ID or remark..."
             value={draft.query}
-            onChange={(e) => setDraft({ ...draft, query: e.target.value })}
+            onChange={(e) => updateFilter('query', e.target.value)}
           />
         </label>
 
@@ -204,7 +224,7 @@ export function WalletTransactionsPanel({
           <select
             aria-label="Transaction type"
             value={draft.type}
-            onChange={(e) => setDraft({ ...draft, type: e.target.value as WalletFilters['type'] })}
+            onChange={(e) => updateFilter('type', e.target.value as WalletFilters['type'])}
           >
             <option value="">All</option>
             <option value="Recharge">Amount added</option>
@@ -217,7 +237,7 @@ export function WalletTransactionsPanel({
           <select
             aria-label="Gateway or method"
             value={draft.method}
-            onChange={(e) => setDraft({ ...draft, method: e.target.value })}
+            onChange={(e) => updateFilter('method', e.target.value)}
           >
             <option value="">All</option>
             {methods.map((m) => (
@@ -233,7 +253,7 @@ export function WalletTransactionsPanel({
           <select
             aria-label="Transaction status"
             value={draft.status}
-            onChange={(e) => setDraft({ ...draft, status: e.target.value })}
+            onChange={(e) => updateFilter('status', e.target.value)}
           >
             <option value="">All</option>
             <option value="Success">Success</option>
@@ -248,7 +268,7 @@ export function WalletTransactionsPanel({
             aria-label="Amount range"
             value={draft.amountRange}
             onChange={(e) =>
-              setDraft({ ...draft, amountRange: e.target.value as WalletFilters['amountRange'] })
+              updateFilter('amountRange', e.target.value as WalletFilters['amountRange'])
             }
           >
             <option value="">All</option>
@@ -263,7 +283,7 @@ export function WalletTransactionsPanel({
           <select
             aria-label="Wallet assigned to"
             value={draft.owner}
-            onChange={(e) => setDraft({ ...draft, owner: e.target.value })}
+            onChange={(e) => updateFilter('owner', e.target.value)}
           >
             <option value="">All</option>
             {subscriptionOwners.map((o) => (

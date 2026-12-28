@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useMatch } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { endSession } from '../features/auth/session';
@@ -104,7 +104,7 @@ function Sidebar({
           className={activeFor(paths.activityLogs)}
         >
           <Icon name="history" size={18} />
-          Activity Logs
+          Audit Logs
         </NavLink>
         <div className="admin-bottom">
           {/* <FutureItem icon="settings" name="Settings" /> */}
@@ -128,6 +128,29 @@ function Header({
   onSearch: (value: string) => void;
   logout: () => void;
 }) {
+  const { pathname } = useLocation();
+  const profileRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (profileRef.current) profileRef.current.open = false;
+  }, [pathname]);
+  useEffect(() => {
+    function handlePointerDown(event: PointerEvent) {
+      if (profileRef.current?.open && !profileRef.current.contains(event.target as Node)) {
+        profileRef.current.open = false;
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && profileRef.current?.open) {
+        profileRef.current.open = false;
+      }
+    }
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
   const accounts = useMatch(paths.tenants + '/*');
   const demos = useMatch(paths.demos + '/*');
   const subscriptions = useMatch(paths.subscriptions + '/*');
@@ -173,7 +196,7 @@ function Header({
         <Icon name="bell" size={19} />
         <sup>{profile.notifications}</sup>
       </span>
-      <details className="admin-profile">
+      <details ref={profileRef} className="admin-profile">
         <summary>
           <b>{accounts ? 'AM' : profile.initials}</b>
           <span>
@@ -182,7 +205,12 @@ function Header({
           </span>
           <Icon name="down" />
         </summary>
-        <button onClick={logout}>
+        <button
+          onClick={() => {
+            if (profileRef.current) profileRef.current.open = false;
+            logout();
+          }}
+        >
           <Icon name="logout" />
           Sign out
         </button>

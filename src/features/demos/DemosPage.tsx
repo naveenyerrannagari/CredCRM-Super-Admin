@@ -156,6 +156,13 @@ export default function DemosPage() {
     else setSelected((prev) => [...new Set([...prev, ...ids])]);
   }
 
+  function updateFilter<K extends keyof Filters>(key: K, value: Filters[K]) {
+    const next = { ...draft, [key]: value };
+    setDraft(next);
+    setApplied(next);
+    setPage(1);
+  }
+
   function applyFilters(e: React.FormEvent) {
     e.preventDefault();
     setApplied(draft);
@@ -299,13 +306,13 @@ export default function DemosPage() {
               aria-label="Search tenant, rep, or ID"
               placeholder="Search tenant, rep, or ID..."
               value={draft.query}
-              onChange={(e) => setDraft({ ...draft, query: e.target.value })}
+              onChange={(e) => updateFilter('query', e.target.value)}
             />
           </label>
           <select
             aria-label="Demo status filter"
             value={draft.status}
-            onChange={(e) => setDraft({ ...draft, status: e.target.value })}
+            onChange={(e) => updateFilter('status', e.target.value)}
           >
             <option value="">Status: All</option>
             {demoStatuses.map((s) => (
@@ -317,7 +324,7 @@ export default function DemosPage() {
           <select
             aria-label="Assigned rep filter"
             value={draft.rep}
-            onChange={(e) => setDraft({ ...draft, rep: e.target.value })}
+            onChange={(e) => updateFilter('rep', e.target.value)}
           >
             <option value="">Assigned To: All Reps</option>
             {demoReps.map((rep) => (
@@ -329,7 +336,7 @@ export default function DemosPage() {
           <select
             aria-label="Conversion intent filter"
             value={draft.intent}
-            onChange={(e) => setDraft({ ...draft, intent: e.target.value })}
+            onChange={(e) => updateFilter('intent', e.target.value)}
           >
             <option value="">Intent: All</option>
             {demoIntents.map((intent) => (
@@ -341,9 +348,7 @@ export default function DemosPage() {
           <select
             aria-label="Demo date filter"
             value={draft.dateRange}
-            onChange={(e) =>
-              setDraft({ ...draft, dateRange: e.target.value as Filters['dateRange'] })
-            }
+            onChange={(e) => updateFilter('dateRange', e.target.value as Filters['dateRange'])}
           >
             <option value="all">Date: All Dates</option>
             <option value="today">Today</option>
