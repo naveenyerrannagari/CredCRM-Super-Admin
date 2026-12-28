@@ -3,18 +3,10 @@ import { NavLink, Outlet, useLocation, useNavigate, useMatch } from 'react-route
 import { useQueryClient } from '@tanstack/react-query';
 import { endSession } from '../features/auth/session';
 import { paths } from '../app/paths';
-import { Icon, type IconName } from '../shared/components/Icon';
+import { Icon } from '../shared/components/Icon';
 import './admin.css';
 
 const profile = { name: 'Arjun Mehta', initials: 'RS', role: 'Super Admin', notifications: 3 };
-function FutureItem({ name, icon }: { name: string; icon: IconName }) {
-  return (
-    <button disabled title="Coming soon">
-      <Icon name={icon} size={18} />
-      {name}
-    </button>
-  );
-}
 function Sidebar({
   logout,
   onNavigate,
@@ -107,7 +99,6 @@ function Sidebar({
           Audit Logs
         </NavLink>
         <div className="admin-bottom">
-          {/* <FutureItem icon="settings" name="Settings" /> */}
           <button onClick={logout}>
             <Icon name="logout" size={18} />
             Log out

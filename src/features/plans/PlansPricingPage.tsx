@@ -202,7 +202,6 @@ export default function PlansPricingPage() {
           const monthly = group.find((t) => t.cycle === 'Monthly');
           const yearly = group.find((t) => t.cycle === 'Yearly');
           const trial = group.find((t) => t.cycle === 'Trial');
-          const tenants = group.reduce((sum, t) => sum + t.activeTenants, 0);
           const hasGst = group.some((t) => t.gstApplies);
           const isSelected = selectedType === type;
           const primaryTier = monthly ?? trial ?? yearly;
@@ -272,10 +271,6 @@ export default function PlansPricingPage() {
                   <dt>GST</dt>
                   <dd>{hasGst ? '18%' : 'Not charged'}</dd>
                 </div>
-                {/* <div>
-                  <dt>Active tenants</dt>
-                  <dd>{tenants}</dd>
-                </div> */}
               </dl>
             </article>
           );

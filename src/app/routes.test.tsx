@@ -1,5 +1,4 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { mockAdmin } from '../features/auth/auth.mock';
 import { isSignedIn, startSession } from '../features/auth/session';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
@@ -10,6 +9,7 @@ afterEach(() => {
   cleanup();
   sessionStorage.clear();
 });
+const testEmail = 'admin@credcrm.com';
 function openRoute(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
@@ -37,42 +37,20 @@ it.each([
   expect(router.state.location.pathname).toBe('/login');
   expect(screen.queryByRole('navigation')).toBeNull();
 });
-it('validates input, rejects bad credentials and signs in only after success', async () => {
+it('allows signing in without credentials and logging out cleanly', async () => {
   const router = openRoute('/login');
   const submit = await screen.findByRole('button', { name: 'Sign In to Portal' });
-  fireEvent.click(submit);
-  await screen.findByText('Enter your work email.');
-  await screen.findByText('Enter your password.');
-  const email = screen.getByLabelText('Work Email or Username');
-  const password = screen.getByLabelText('Password');
-  fireEvent.change(email, { target: { value: 'bad' } });
-  fireEvent.change(password, { target: { value: 'incorrect' } });
-  fireEvent.click(submit);
-  await screen.findByText('Enter a valid email address.');
-  fireEvent.change(email, { target: { value: mockAdmin.email } });
-  fireEvent.click(submit);
-  expect((await screen.findByText('Signing in…')).hasAttribute('disabled')).toBe(true);
-  await screen.findByRole('alert', {}, { timeout: 2000 });
-  expect(screen.getByText('Invalid email or password.')).toBeTruthy();
-  expect(router.state.location.pathname).toBe('/login');
-  expect(sessionStorage.length).toBe(0);
-  fireEvent.change(password, { target: { value: mockAdmin.password } });
-  fireEvent.click(screen.getByRole('checkbox'));
   fireEvent.click(submit);
   await screen.findByText('Signed in successfully.', {}, { timeout: 2500 });
   expect(router.state.location.pathname).toBe('/dashboard');
   expect(isSignedIn()).toBe(true);
-  expect(JSON.stringify(sessionStorage).includes(mockAdmin.password)).toBe(false);
   fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
-  expect((await screen.findByLabelText<HTMLInputElement>('Work Email or Username')).value).toBe(
-    mockAdmin.email,
-  );
-  expect(screen.getByLabelText<HTMLInputElement>('Password').value).toBe('');
+  await screen.findByRole('heading', { name: 'Sign In to Admin Portal' });
   expect(router.state.location.pathname).toBe('/login');
   expect(isSignedIn()).toBe(false);
 });
 it.each(['/login', '/dashboard', '/'])('restores a signed-in session from %s', async (path) => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   const router = openRoute(path);
   await screen.findByRole('heading', { name: 'Tenant Dashboard' });
   expect(router.state.location.pathname).toBe('/dashboard');
@@ -81,12 +59,12 @@ it.each(['/login', '/dashboard', '/'])('restores a signed-in session from %s', a
   expect(screen.getByRole('banner')).toBeTruthy();
 });
 it('provides a route back from unknown paths', () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   openRoute('/missing');
   expect(screen.getByRole('link', { name: 'Return home' }).getAttribute('href')).toBe('/');
 });
 it('searches tenant domains and combines table filters with pagination', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   openRoute('/dashboard');
   await screen.findByText('ABC Finance (TEN001)');
   const search = screen.getByLabelText('Search by tenant name, ID, or domain');
@@ -105,7 +83,7 @@ it('searches tenant domains and combines table filters with pagination', async (
   expect(screen.getByText('Showing 1–1 of 1 tenants')).toBeTruthy();
 });
 it('changes the growth period and toggles displayed tenant columns', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   openRoute('/dashboard');
   await screen.findByText('Tenant Growth & Onboarding');
   fireEvent.click(screen.getByLabelText('Jul: 132 tenants'));
@@ -119,7 +97,7 @@ it('changes the growth period and toggles displayed tenant columns', async () =>
 });
 
 it('opens Tenants in list view and preserves pagination and selection across view switches', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   const router = openRoute('/dashboard');
   await screen.findByRole('heading', { name: 'Tenant Dashboard' });
   fireEvent.click(screen.getByRole('link', { name: 'Tenants' }));
@@ -139,7 +117,7 @@ it('opens Tenants in list view and preserves pagination and selection across vie
   await screen.findByRole('table');
 });
 it('applies tenant filters in both views and resets an empty result', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   openRoute('/tenants');
   await screen.findByText('Shivam Loans');
   fireEvent.change(screen.getByLabelText('Billing cycle'), { target: { value: 'Yearly' } });
@@ -159,7 +137,7 @@ it('applies tenant filters in both views and resets an empty result', async () =
 });
 
 it('validates onboarding from Dashboard and shows the new pending tenant with confirmation', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   const router = openRoute('/dashboard');
   fireEvent.click(await screen.findByText('Add Tenant'));
   const create = await screen.findByText('Create Tenant Account');
@@ -195,7 +173,7 @@ it('validates onboarding from Dashboard and shows the new pending tenant with co
 });
 
 it('opens Tenant Profile when clicking a tenant and updates wallet and add-ons', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   const router = openRoute('/tenants');
   fireEvent.click(await screen.findByRole('link', { name: /Shivam Loans/i }));
   await screen.findByRole('heading', { name: 'ShivamLoans Financial Services' });
@@ -223,7 +201,7 @@ it('opens Tenant Profile when clicking a tenant and updates wallet and add-ons',
 });
 
 it('shows a not-found state for an unknown tenant profile ID', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   openRoute('/tenants/TEN-UNKNOWN');
   await screen.findByRole('heading', { name: 'Tenant not found' });
   expect(screen.getByRole('link', { name: /Back to Tenants/i }).getAttribute('href')).toBe(
@@ -232,7 +210,7 @@ it('shows a not-found state for an unknown tenant profile ID', async () => {
 });
 
 it('navigates to Subscriptions, switches date range and tabs, filters, and links to tenant profile', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   const router = openRoute('/dashboard');
   fireEvent.click(await screen.findByRole('link', { name: 'Subscriptions' }));
   await screen.findByRole('heading', { name: 'Subscriptions' });
@@ -270,7 +248,7 @@ it('navigates to Subscriptions, switches date range and tabs, filters, and links
 });
 
 it('navigates to Plans & Pricing, filters tiers, and routes to Create and Edit Plan pages', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   const router = openRoute('/dashboard');
   fireEvent.click(await screen.findByRole('link', { name: 'Plans & Pricing' }));
   await screen.findByRole('heading', { name: 'Plans & Pricing' });
@@ -303,7 +281,7 @@ it('navigates to Plans & Pricing, filters tiers, and routes to Create and Edit P
 });
 
 it('navigates to Renewals, filters tabs, sends reminders, and links to tenant profile', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   const router = openRoute('/dashboard');
   fireEvent.click(await screen.findByRole('link', { name: 'Renewals' }));
   await screen.findByRole('heading', { name: 'Renewals & expiring plans' });
@@ -327,7 +305,7 @@ it('navigates to Renewals, filters tabs, sends reminders, and links to tenant pr
 });
 
 it('navigates to Billing & Invoices, switches range, filters, generates invoice, and links to tenant profile', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   const router = openRoute('/dashboard');
   fireEvent.click(await screen.findByRole('link', { name: 'Billing & Invoices' }));
   await screen.findByRole('heading', { name: 'Billing & Invoices' });
@@ -352,9 +330,9 @@ it('navigates to Billing & Invoices, switches range, filters, generates invoice,
 });
 
 it('navigates to Activity Logs, switches tabs and sort order, opens details, and links to tenant profile', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   const router = openRoute('/dashboard');
-  fireEvent.click(await screen.findByRole('link', { name: 'Activity Logs' }));
+  fireEvent.click(await screen.findByRole('link', { name: 'Audit Logs' }));
   await screen.findByRole('heading', { name: 'Activity Logs' });
   expect(router.state.location.pathname).toBe('/activity-logs');
   expect(screen.getByText('Showing 1–10 of 10 activity logs')).toBeTruthy();
@@ -377,7 +355,7 @@ it('navigates to Activity Logs, switches tabs and sort order, opens details, and
 });
 
 it('navigates to Demos, switches tabs, schedules a demo, and preserves back navigation from Tenant Profile', async () => {
-  startSession(mockAdmin.email, false);
+  startSession(testEmail, false);
   const router = openRoute('/dashboard');
   fireEvent.click(await screen.findByRole('link', { name: 'Demos' }));
   await screen.findByRole('heading', { name: 'Demos & Product Walkthroughs' });

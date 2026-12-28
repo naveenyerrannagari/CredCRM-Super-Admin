@@ -8,12 +8,8 @@ import { signIn } from './auth.service';
 import { rememberedEmail, startSession } from './session';
 
 const schema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, 'Enter your work email.')
-    .pipe(z.email('Enter a valid email address.')),
-  password: z.string().min(1, 'Enter your password.'),
+  email: z.string().trim(),
+  password: z.string(),
   remember: z.boolean(),
 });
 
