@@ -64,3 +64,88 @@ it('maps timeouts to a retry message', () => {
     'timed out',
   );
 });
+it('does not attach Authorization header to /auth/login', async () => {
+  const getAccessToken = vi.fn(() => 'should-not-be-sent');
+  const client = createClient(config, { getAccessToken });
+  const response = await client.post(
+    '/auth/login',
+    { email: 'admin@example.com', password: 'secret' },
+    {
+      adapter: async (request) => ({
+        data: { success: true, statusCode: 200, message: 'OK', data: null },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config: request,
+      }),
+    },
+  );
+  expect(getAccessToken).not.toHaveBeenCalled();
+  expect(response.config.headers.get('Authorization')).toBeUndefined();
+});
+it('returns backend message on /auth/login 401 without calling onUnauthorized', async () => {
+  const onUnauthorized = vi.fn();
+  const client = createClient(config, { onUnauthorized });
+  await expect(
+    client.post(
+      '/auth/login',
+      { email: 'admin@example.com', password: 'wrong' },
+      {
+        adapter: async (request) => {
+          throw {
+            isAxiosError: true,
+            config: request,
+            response: {
+              status: 401,
+              data: {
+                success: false,
+                statusCode: 401,
+                message: 'Invalid email or password.',
+                data: null,
+              },
+            },
+          };
+        },
+      },
+    ),
+  ).rejects.toMatchObject({ status: 401, message: 'Invalid email or password.' });
+  expect(onUnauthorized).not.toHaveBeenCalled();
+});
+it('returns backend message on /auth/login 400 validation errors', async () => {
+  const client = createClient(config);
+  await expect(
+    client.post(
+      '/auth/login',
+      { email: '', password: 'secret' },
+      {
+        adapter: async (request) => {
+          throw {
+            isAxiosError: true,
+            config: request,
+            response: {
+              status: 400,
+              data: {
+                success: false,
+                statusCode: 400,
+                message: 'Email is required',
+                data: null,
+              },
+            },
+          };
+        },
+      },
+    ),
+  ).rejects.toMatchObject({ status: 400, message: 'Email is required' });
+});
+it('triggers onUnauthorized on protected 401 even with an empty body', async () => {
+  const onUnauthorized = vi.fn();
+  const client = createClient(config, { onUnauthorized });
+  await expect(
+    client.get('/dashboard', {
+      adapter: async (request) => {
+        throw { isAxiosError: true, config: request, response: { status: 401, data: '' } };
+      },
+    }),
+  ).rejects.toMatchObject({ status: 401, message: 'Please sign in again.' });
+  expect(onUnauthorized).toHaveBeenCalledOnce();
+});

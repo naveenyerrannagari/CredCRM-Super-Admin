@@ -1,15 +1,18 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { env } from '../../config/env';
 import { loadRenewals } from './renewals.service';
 import type { ReminderChannel, RenewalsPayload } from './renewals.types';
 
 const key = ['renewals'] as const;
+const isApiMode = env.VITE_DATA_SOURCE === 'api';
 
 export function useRenewals() {
   const client = useQueryClient();
   const query = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => loadRenewals(signal),
-    staleTime: Infinity,
+    staleTime: isApiMode ? 0 : Infinity,
+    refetchOnMount: isApiMode ? 'always' : false,
     gcTime: Infinity,
   });
 

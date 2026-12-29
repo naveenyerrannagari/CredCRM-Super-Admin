@@ -1,10 +1,12 @@
 import { paths } from '../../app/paths';
+import { env } from '../../config/env';
 import { useTenantAccounts } from './useTenantAccounts';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { z } from 'zod';
 import { useValidatedForm } from '../../shared/forms/useValidatedForm';
 import { downloadCsv } from '../../shared/downloadCsv';
+import { Failure, Loading } from '../../shared/components/Feedback';
 import { Icon } from '../../shared/components/Icon';
 import { PageHeader } from '../../shared/components/PageHeader';
 import { accountStatuses, plans, owners, remarks, type Account } from './tenants.mock';
@@ -105,9 +107,15 @@ export default function TenantAccountsPage() {
   }>();
   const { key, state } = useLocation();
   const navigate = useNavigate();
-  const { data, update } = useTenantAccounts();
+  const { data, isLoading, error, refetch, update } = useTenantAccounts();
   const [created, setCreated] = useState(() => data.find((row) => row.id === state?.createdId));
   const [updated, setUpdated] = useState(() => data.find((row) => row.id === state?.updatedId));
+  const [apiNotice, setApiNotice] = useState('');
+  useEffect(() => {
+    if (!apiNotice) return;
+    const timer = setTimeout(() => setApiNotice(''), 5500);
+    return () => clearTimeout(timer);
+  }, [apiNotice]);
   useEffect(() => {
     if (state?.createdId || state?.updatedId) {
       void navigate(paths.tenants, { replace: true, state: null });
@@ -167,14 +175,29 @@ export default function TenantAccountsPage() {
     apply(defaults);
   }
   function save(values: Omit<Account, 'id'>) {
+    if (env.VITE_DATA_SOURCE === 'api') {
+      setDialog(null);
+      setApiNotice(
+        'Updating tenant accounts is not available yet (PUT/PATCH /tenants/{id} API is missing).',
+      );
+      return;
+    }
     if (dialog) update(dialog.account.id, values);
     setDialog(null);
   }
   function updateStatus(row: Account, status: Account['status']) {
+    if (env.VITE_DATA_SOURCE === 'api') {
+      setApiNotice(
+        'Updating tenant status is not available yet (PATCH /tenants/{id} API is missing).',
+      );
+      return;
+    }
     const { id, ...rest } = row;
     update(id, { ...rest, status });
   }
   const View = grid ? AccountGrid : AccountList;
+  if (isLoading) return <Loading />;
+  if (error) return <Failure error={error} retry={() => void refetch()} />;
   return (
     <div className="ta">
       {created && (
@@ -187,6 +210,18 @@ export default function TenantAccountsPage() {
             </small>
           </div>
           <button aria-label="Dismiss notification" onClick={() => setCreated(undefined)}>
+            ×
+          </button>
+        </div>
+      )}
+      {apiNotice && (
+        <div className="ta-created" role="alert">
+          <Icon name="info" size={20} />
+          <div>
+            <strong>Action unavailable</strong>
+            <small>{apiNotice}</small>
+          </div>
+          <button aria-label="Dismiss notification" onClick={() => setApiNotice('')}>
             ×
           </button>
         </div>
@@ -230,10 +265,7 @@ export default function TenantAccountsPage() {
             >
               <Icon name="plus" /> Add New Tenant
             </button>
-            <button
-              disabled={!matches.length}
-              onClick={() => exportAccounts(chosen.length ? chosen : matches)}
-            >
+            <button onClick={() => exportAccounts(chosen.length ? chosen : matches)}>
               <Icon name="download" />
               Export CSV{chosen.length ? ' (' + chosen.length + ')' : ''}
             </button>
@@ -305,7 +337,13 @@ export default function TenantAccountsPage() {
         </div>
       ) : (
         <div role="status" className="ta-box ta-empty">
-          No tenants match your filters. <button onClick={clear}>Reset filters</button>
+          {data.length ? (
+            <>
+              No tenants match your filters. <button onClick={clear}>Reset filters</button>
+            </>
+          ) : (
+            'No tenant accounts found yet.'
+          )}
         </div>
       )}
       {dialog && (

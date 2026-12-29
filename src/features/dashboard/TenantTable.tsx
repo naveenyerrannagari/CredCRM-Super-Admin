@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { paths, tenantProfilePath } from '../../app/paths';
+import { env } from '../../config/env';
 import { useTenantAccounts } from '../tenants/useTenantAccounts';
 import { Icon } from '../../shared/components/Icon';
-import { plans, tenants, type Tenant } from './dashboard.mock';
+import { plans, tenants as mockTenants, type Tenant } from './dashboard.mock';
 
 const columns = [
   'Plan',
@@ -19,9 +20,9 @@ const tones: Record<string, string> = {
   'Due Soon': 'gold',
   Trial: 'purple',
   Expired: 'red',
+  Inactive: 'muted',
+  'Pending Approval / On Hold': 'gold',
 };
-const sectors = [...new Set(tenants.map((t) => t.sector))];
-const statuses = [...new Set(tenants.map((t) => t.status))];
 
 function Filter({
   label,
@@ -135,9 +136,42 @@ function TenantRow({
 }
 
 export function TenantTable({ search }: { search: string }) {
-  const { data: accountList } = useTenantAccounts();
+  const { data: accountList } = useTenantAccounts({ enabled: env.VITE_DATA_SOURCE !== 'api' });
   const [filters, setFilters] = useState({ query: '', plan: '', status: '', sector: '' });
   const [hidden, setHidden] = useState<string[]>([]);
+
+  const sourceTenants: Tenant[] =
+    env.VITE_DATA_SOURCE === 'api'
+      ? accountList.map((a) => ({
+          id: a.id,
+          name: a.name,
+          sector: a.details?.city || a.owner || '—',
+          plan: a.offer.plan,
+          used: a.used,
+          seats: a.seats,
+          extras: null,
+          revenue:
+            a.offer.base === 0
+              ? '₹0 (Trial)'
+              : '₹' + (a.offer.base + a.offer.tax).toLocaleString('en-IN'),
+          date: a.days ? `${a.days} days left` : a.offer.cycle,
+          event: a.remark,
+          health: a.status,
+          level: a.status === 'Active' ? 'Active' : '',
+          status: a.status,
+          tone:
+            a.offer.plan === 'Premium'
+              ? 'purple'
+              : a.offer.plan === 'Professional'
+                ? 'green'
+                : a.offer.plan === 'Free Trial'
+                  ? 'gold'
+                  : 'blue',
+          domain: a.details?.email?.split('@')[1] ?? '',
+        }))
+      : mockTenants;
+  const sectors = [...new Set(sourceTenants.map((t) => t.sector).filter(Boolean))];
+  const statuses = [...new Set(sourceTenants.map((t) => t.status).filter(Boolean))];
 
   function resolveProfileId(row: Tenant) {
     const byName = accountList.find((a) => a.name.toLowerCase() === row.name.toLowerCase());
@@ -151,7 +185,7 @@ export function TenantTable({ search }: { search: string }) {
     setFilters({ ...filters, [field]: value });
     setPage(1);
   }
-  const matches = tenants.filter((row) => {
+  const matches = sourceTenants.filter((row) => {
     const text = [row.name, row.id, row.domain].join(' ').toLowerCase();
     return (
       [search, filters.query].every((term) => text.includes(term.trim().toLowerCase())) &&

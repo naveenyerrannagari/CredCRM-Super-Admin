@@ -1,15 +1,18 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { env } from '../../config/env';
 import { loadDemos } from './demos.service';
 import type { DemoItem, DemosPayload } from './demos.types';
 
 const key = ['demos'] as const;
+const isApiMode = env.VITE_DATA_SOURCE === 'api';
 
 export function useDemos() {
   const client = useQueryClient();
   const query = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => loadDemos(signal),
-    staleTime: Infinity,
+    staleTime: isApiMode ? 0 : Infinity,
+    refetchOnMount: isApiMode ? 'always' : false,
     gcTime: Infinity,
   });
 

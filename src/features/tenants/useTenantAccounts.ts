@@ -1,19 +1,28 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { env } from '../../config/env';
+import { loadTenants } from './tenants.service';
 import { accounts, type Account } from './tenants.mock';
 
 const key = ['tenant-accounts'] as const;
-export function useTenantAccounts() {
+const isApiMode = env.VITE_DATA_SOURCE === 'api';
+
+export function useTenantAccounts(options: { enabled?: boolean } = {}) {
   const client = useQueryClient();
-  // Keep mock edits across protected routes. Logout clears this in-memory cache.
-  const { data } = useQuery({
+  const query = useQuery({
     queryKey: key,
-    queryFn: () => accounts,
-    initialData: accounts,
-    staleTime: Infinity,
+    queryFn: ({ signal }) => loadTenants(signal),
+    initialData: isApiMode ? undefined : accounts,
+    enabled: options.enabled ?? true,
+    staleTime: isApiMode ? 0 : Infinity,
+    refetchOnMount: isApiMode ? 'always' : false,
     gcTime: Infinity,
   });
+  const data = query.data ?? [];
   function create(values: Omit<Account, 'id'>) {
-    const id = 'TEN-' + (Math.max(...data.map((row) => Number(row.id.slice(4)))) + 1);
+    const nextNum = data.length
+      ? Math.max(...data.map((row) => Number(row.id.replace(/\D/g, '')) || 0)) + 1
+      : 1;
+    const id = 'TEN-' + nextNum;
     client.setQueryData(key, [{ ...values, id }, ...data]);
     return id;
   }
@@ -23,5 +32,10 @@ export function useTenantAccounts() {
       data.map((row) => (row.id === id ? { ...row, ...values, id } : row)),
     );
   }
-  return { data, create, update };
+  return {
+    ...query,
+    data,
+    create,
+    update,
+  };
 }

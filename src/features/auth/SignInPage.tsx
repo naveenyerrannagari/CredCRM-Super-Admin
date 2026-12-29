@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { consumeSessionExpired, hasSessionExpired } from './session';
 import { useSignIn } from './useSignIn';
 import './sign-in.css';
 
@@ -65,8 +67,17 @@ export default function SignInPage() {
     register,
     formState: { errors },
   } = form;
+  const location = useLocation();
   const [visible, setVisible] = useState(false);
   const [help, setHelp] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(
+    () =>
+      Boolean((location.state as { sessionExpired?: boolean } | null)?.sessionExpired) ||
+      hasSessionExpired(),
+  );
+  useEffect(() => {
+    consumeSessionExpired();
+  }, []);
 
   return (
     <main className="login">
@@ -75,11 +86,20 @@ export default function SignInPage() {
         <h1 id="login-title">Sign In to Admin Portal</h1>
         <p className="login-intro">Enter your credentials to continue</p>
 
+        {sessionExpired && (
+          <p className="login-error" role="alert">
+            Your session has timed out. Please sign in again.
+          </p>
+        )}
+
         <form
           noValidate
           onSubmit={submit}
           aria-busy={pending}
-          onChange={() => form.clearErrors('root')}
+          onChange={() => {
+            form.clearErrors('root');
+            setSessionExpired(false);
+          }}
         >
           <label className="sr-only" htmlFor="email">
             Work Email or Username

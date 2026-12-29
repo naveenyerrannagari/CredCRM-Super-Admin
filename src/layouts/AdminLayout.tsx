@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useMatch } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { endSession } from '../features/auth/session';
+import { endSession, getSessionUser } from '../features/auth/session';
 import { paths } from '../app/paths';
 import { Icon } from '../shared/components/Icon';
 import './admin.css';
 
 const profile = { name: 'Arjun Mehta', initials: 'RS', role: 'Super Admin', notifications: 3 };
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return profile.initials;
+  return parts
+    .slice(0, 2)
+    .map((part) => part[0]!.toUpperCase())
+    .join('');
+}
 function Sidebar({
   logout,
   onNavigate,
@@ -164,6 +172,15 @@ function Header({
               : accounts
                 ? 'Search by tenant name or ID'
                 : 'Search by tenant name, ID, or domain';
+  const sessionUser = getSessionUser();
+  const displayName = sessionUser?.name || sessionUser?.email || profile.name;
+  const displayInitials = sessionUser?.name
+    ? getInitials(sessionUser.name)
+    : sessionUser?.email
+      ? getInitials(sessionUser.email.split('@')[0] ?? '')
+      : accounts
+        ? 'AM'
+        : profile.initials;
   return (
     <header>
       <button aria-controls="sidebar" aria-label="Toggle navigation" onClick={toggle}>
@@ -189,9 +206,9 @@ function Header({
       </span>
       <details ref={profileRef} className="admin-profile">
         <summary>
-          <b>{accounts ? 'AM' : profile.initials}</b>
+          <b>{displayInitials}</b>
           <span>
-            <strong>{profile.name}</strong>
+            <strong>{displayName}</strong>
             {profile.role}
           </span>
           <Icon name="down" />

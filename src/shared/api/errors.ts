@@ -7,6 +7,15 @@ export class RequestError extends Error {
     super(message);
   }
 }
+export function extractErrorMessage(error: unknown): string | undefined {
+  if (!isAxiosError(error)) return undefined;
+  const data: unknown = error.response?.data;
+  if (data && typeof data === 'object' && 'message' in data) {
+    const message = (data as { message?: unknown }).message;
+    if (typeof message === 'string' && message.trim().length > 0) return message.trim();
+  }
+  return undefined;
+}
 // Never expose raw server messages or request configuration to the page.
 export function normalizeError(error: unknown): RequestError {
   if (error instanceof RequestError) return error;

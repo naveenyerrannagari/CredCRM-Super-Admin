@@ -3,13 +3,18 @@ import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { paths } from '../../app/paths';
+import { env } from '../../config/env';
+import { RequestError } from '../../shared/api/errors';
 import { useValidatedForm } from '../../shared/forms/useValidatedForm';
 import { signIn } from './auth.service';
 import { rememberedEmail, startSession } from './session';
 
 const schema = z.object({
-  email: z.string().trim(),
-  password: z.string(),
+  email:
+    env.VITE_DATA_SOURCE === 'api'
+      ? z.string().trim().min(1, 'Email is required').pipe(z.email('Enter a valid email address.'))
+      : z.string().trim(),
+  password: env.VITE_DATA_SOURCE === 'api' ? z.string().min(1, 'Password is required') : z.string(),
   remember: z.boolean(),
 });
 
@@ -24,18 +29,40 @@ export function useSignIn() {
     mutationFn: async (values: z.output<typeof schema>) => {
       const controller = new AbortController();
       request.current = controller;
-      const result = await signIn(values, controller.signal);
+      const trimmedEmail = values.email.trim();
+      const result = await signIn(
+        { email: trimmedEmail, password: values.password },
+        controller.signal,
+      );
       controller.signal.throwIfAborted();
-      if (result.success) startSession(values.email, values.remember);
+      if (env.VITE_DATA_SOURCE === 'api') {
+        const token = result.data?.token?.trim() ?? '';
+        if (!result.success || !result.data?.authenticated || !token) {
+          throw new RequestError('Invalid authentication response from server.');
+        }
+        startSession(
+          {
+            token,
+            email: result.data.email?.trim() || trimmedEmail,
+            name: result.data.name?.trim() || '',
+          },
+          values.remember,
+        );
+      } else if (result.success) {
+        startSession(trimmedEmail, values.remember);
+      }
       return result;
     },
     onSuccess(result) {
       if (result.success)
         void navigate(paths.dashboard, { replace: true, state: { signedIn: true } });
-      else form.setError('root', { message: result.message });
+      else form.setError('root', { message: result.message || 'Invalid email or password.' });
     },
-    onError() {
-      form.setError('root', { message: 'Unable to sign in. Please try again.' });
+    onError(error) {
+      form.setError('root', {
+        message:
+          error instanceof RequestError ? error.message : 'Unable to sign in. Please try again.',
+      });
     },
   });
   const submit = form.handleSubmit(async (values) => {

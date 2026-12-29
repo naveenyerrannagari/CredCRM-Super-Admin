@@ -1,15 +1,18 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { env } from '../../config/env';
 import { loadPlans } from './plans.service';
 import type { PlansPayload, PlanStatus, PricingTier } from './plans.types';
 
 const key = ['plans'] as const;
+const isApiMode = env.VITE_DATA_SOURCE === 'api';
 
 export function usePlans() {
   const client = useQueryClient();
   const query = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => loadPlans(signal),
-    staleTime: Infinity,
+    staleTime: isApiMode ? 0 : Infinity,
+    refetchOnMount: isApiMode ? 'always' : false,
     gcTime: Infinity,
   });
 

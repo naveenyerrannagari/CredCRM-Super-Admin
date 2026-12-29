@@ -5,5 +5,7 @@ export function useSubscriptions() {
   return useQuery({
     queryKey: ['subscriptions'] as const,
     queryFn: ({ signal }) => loadSubscriptions(signal),
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 }

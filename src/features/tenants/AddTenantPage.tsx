@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { paths } from '../../app/paths';
+import { env } from '../../config/env';
 import { Icon } from '../../shared/components/Icon';
 import { PageHeader } from '../../shared/components/PageHeader';
 import { useValidatedForm } from '../../shared/forms/useValidatedForm';
@@ -231,7 +232,17 @@ function TenantForm({
     status: existing?.status ?? 'Active',
   });
 
+  const [apiNotice, setApiNotice] = useState('');
   const submit = handleSubmit(async ({ name, owner, plan, wallet, status, ...details }) => {
+    if (env.VITE_DATA_SOURCE === 'api') {
+      setApiNotice(
+        isEdit
+          ? 'Updating tenant accounts is not available yet (PUT/PATCH /tenants/{id} API is missing).'
+          : 'Creating tenant accounts is not available yet (POST /tenants API is missing).',
+      );
+      return;
+    }
+    setApiNotice('');
     const offer = offers[Number(plan)]!;
     if (isEdit && existing) {
       onUpdate(existing.id, {
@@ -288,6 +299,11 @@ function TenantForm({
           { label: isEdit ? 'Edit Tenant' : 'Add New Tenant' },
         ]}
       />
+      {apiNotice && (
+        <p role="alert" style={{ color: '#b42318', margin: '0 0 12px', fontWeight: 500 }}>
+          {apiNotice}
+        </p>
+      )}
       <p>
         {isEdit
           ? 'Update the business details, contact information, subscription plan and account settings.'

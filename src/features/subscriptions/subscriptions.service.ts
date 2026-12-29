@@ -2,8 +2,17 @@ import { dataSource } from '../../shared/api/dataSource';
 import { subscriptionsFixture } from './subscriptions.mock';
 import type { SubscriptionsPayload } from './subscriptions.types';
 
-// Connect the Spring Boot adapter once GET /subscriptions is agreed.
-export const loadSubscriptions = dataSource<SubscriptionsPayload>(async (signal) => {
-  signal.throwIfAborted();
-  return subscriptionsFixture;
-});
+export const loadSubscriptions = dataSource<SubscriptionsPayload>(
+  async (signal) => {
+    signal.throwIfAborted();
+    return subscriptionsFixture;
+  },
+  async (client, signal) => {
+    const { data } = await client.get<SubscriptionsPayload>('/subscriptions', { signal });
+    return {
+      asOfDate: data?.asOfDate ?? '',
+      subscriptions: Array.isArray(data?.subscriptions) ? data.subscriptions : [],
+      walletTransactions: Array.isArray(data?.walletTransactions) ? data.walletTransactions : [],
+    };
+  },
+);

@@ -1,9 +1,12 @@
-import axios from 'axios';
+import axios, { isAxiosError } from 'axios';
 import { env, type Settings } from '../../config/env';
-import { normalizeError } from './errors';
+import { extractErrorMessage, normalizeError, RequestError } from './errors';
 export interface AuthHooks {
   getAccessToken?: () => string | undefined;
   onUnauthorized?: () => void;
+}
+function isLoginRequest(url?: string) {
+  return url === '/auth/login';
 }
 export function createClient(config: Settings, auth: AuthHooks = {}) {
   const client = axios.create({
@@ -19,14 +22,38 @@ export function createClient(config: Settings, auth: AuthHooks = {}) {
       request.baseURL !== config.VITE_API_BASE_URL
     )
       throw new Error('Use a relative API path starting with /');
-    const token = auth.getAccessToken?.();
-    if (token) request.headers.set('Authorization', `Bearer ${token}`);
+    if (!isLoginRequest(request.url)) {
+      const token = auth.getAccessToken?.();
+      if (token) request.headers.set('Authorization', `Bearer ${token}`);
+    }
     return request;
   });
   client.interceptors.response.use(
     (response) => response,
     (error: unknown) => {
       if (axios.isCancel(error)) throw error;
+      if (isAxiosError(error) && isLoginRequest(error.config?.url)) {
+        const status = error.response?.status;
+        if (status === 400 || status === 401) {
+          const message =
+            extractErrorMessage(error) ??
+            (status === 401
+              ? 'Invalid email or password.'
+              : 'The request failed. Please try again.');
+          throw new RequestError(message, status);
+        }
+      }
+      if (isAxiosError(error) && isLoginRequest(error.config?.url)) {
+        const status = error.response?.status;
+        if (status === 400 || status === 401) {
+          const message =
+            extractErrorMessage(error) ??
+            (status === 401
+              ? 'Invalid email or password.'
+              : 'The request failed. Please try again.');
+          throw new RequestError(message, status);
+        }
+      }
       const failure = normalizeError(error);
       if (failure.status === 401) auth.onUnauthorized?.();
       throw failure;
@@ -34,5 +61,12 @@ export function createClient(config: Settings, auth: AuthHooks = {}) {
   );
   return client;
 }
-// Connect the application's session provider here once authentication is agreed.
-export const apiClient = createClient(env);
+const activeAuth: AuthHooks = {};
+export function configureClientAuth(hooks: AuthHooks) {
+  activeAuth.getAccessToken = hooks.getAccessToken;
+  activeAuth.onUnauthorized = hooks.onUnauthorized;
+}
+export const apiClient = createClient(env, {
+  getAccessToken: () => activeAuth.getAccessToken?.(),
+  onUnauthorized: () => activeAuth.onUnauthorized?.(),
+});
