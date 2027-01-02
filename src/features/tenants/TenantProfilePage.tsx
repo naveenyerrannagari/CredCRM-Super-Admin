@@ -48,6 +48,7 @@ function ProfileContent({
 }) {
   const upgradeRef = useRef<HTMLElement>(null);
   const [notice, setNotice] = useState('');
+  const [revealed, setRevealed] = useState({ mobile: false, email: false, gstin: false });
 
   // Follow-up toolbar state
   const [followUpAt, setFollowUpAt] = useState(profile.followUpAt);
@@ -229,15 +230,66 @@ function ProfileContent({
               </div>
               <div>
                 <dt>Mobile</dt>
-                <dd>{profile.mobile}</dd>
+                <dd className="tp-secret-cell">
+                  <span>
+                    {revealed.mobile
+                      ? (profile.mobileFull ??
+                        (account.details?.mobile
+                          ? `${account.details.dialCode} ${account.details.mobile}`
+                          : profile.mobile))
+                      : profile.mobile}
+                  </span>
+                  <button
+                    type="button"
+                    className="tp-eye-btn"
+                    aria-label={revealed.mobile ? 'Hide mobile number' : 'Show mobile number'}
+                    aria-pressed={revealed.mobile}
+                    title={revealed.mobile ? 'Hide mobile number' : 'Show mobile number'}
+                    onClick={() => setRevealed((prev) => ({ ...prev, mobile: !prev.mobile }))}
+                  >
+                    <Icon name={revealed.mobile ? 'eyeOff' : 'eye'} size={14} />
+                  </button>
+                </dd>
               </div>
               <div>
                 <dt>Email</dt>
-                <dd>{profile.email}</dd>
+                <dd className="tp-secret-cell">
+                  <span>
+                    {revealed.email
+                      ? (profile.emailFull ?? account.details?.email ?? profile.email)
+                      : profile.email}
+                  </span>
+                  <button
+                    type="button"
+                    className="tp-eye-btn"
+                    aria-label={revealed.email ? 'Hide email address' : 'Show email address'}
+                    aria-pressed={revealed.email}
+                    title={revealed.email ? 'Hide email address' : 'Show email address'}
+                    onClick={() => setRevealed((prev) => ({ ...prev, email: !prev.email }))}
+                  >
+                    <Icon name={revealed.email ? 'eyeOff' : 'eye'} size={14} />
+                  </button>
+                </dd>
               </div>
               <div>
                 <dt>GSTIN</dt>
-                <dd>{profile.gstin}</dd>
+                <dd className="tp-secret-cell">
+                  <span>
+                    {revealed.gstin
+                      ? (profile.gstinFull ?? account.details?.gstin ?? profile.gstin)
+                      : profile.gstin}
+                  </span>
+                  <button
+                    type="button"
+                    className="tp-eye-btn"
+                    aria-label={revealed.gstin ? 'Hide GSTIN' : 'Show GSTIN'}
+                    aria-pressed={revealed.gstin}
+                    title={revealed.gstin ? 'Hide GSTIN' : 'Show GSTIN'}
+                    onClick={() => setRevealed((prev) => ({ ...prev, gstin: !prev.gstin }))}
+                  >
+                    <Icon name={revealed.gstin ? 'eyeOff' : 'eye'} size={14} />
+                  </button>
+                </dd>
               </div>
               <div>
                 <dt>City</dt>

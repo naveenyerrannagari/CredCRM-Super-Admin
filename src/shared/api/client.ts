@@ -8,6 +8,18 @@ export interface AuthHooks {
 function isLoginRequest(url?: string) {
   return url === '/auth/login';
 }
+function isCreateTenantRequest(url?: string, method?: string) {
+  return url === '/tenants' && method?.toLowerCase() === 'post';
+}
+function isMutationWithValidation(url?: string, method?: string) {
+  const m = method?.toLowerCase();
+  if (!url || !m) return false;
+  return (
+    (url === '/demos' && m === 'post') ||
+    (url === '/billing/invoices' && m === 'post') ||
+    (/^\/billing\/invoices\/[^/]+\/status$/.test(url) && m === 'patch')
+  );
+}
 export function createClient(config: Settings, auth: AuthHooks = {}) {
   const client = axios.create({
     baseURL: config.VITE_API_BASE_URL,
@@ -43,15 +55,24 @@ export function createClient(config: Settings, auth: AuthHooks = {}) {
           throw new RequestError(message, status);
         }
       }
-      if (isAxiosError(error) && isLoginRequest(error.config?.url)) {
+      if (isAxiosError(error) && isCreateTenantRequest(error.config?.url, error.config?.method)) {
+        if (error.response?.status === 400) {
+          throw new RequestError(
+            extractErrorMessage(error) ?? 'Please check the tenant details and try again.',
+            400,
+          );
+        }
+      }
+      if (
+        isAxiosError(error) &&
+        isMutationWithValidation(error.config?.url, error.config?.method)
+      ) {
         const status = error.response?.status;
-        if (status === 400 || status === 401) {
-          const message =
-            extractErrorMessage(error) ??
-            (status === 401
-              ? 'Invalid email or password.'
-              : 'The request failed. Please try again.');
-          throw new RequestError(message, status);
+        if (status === 400 || status === 404) {
+          throw new RequestError(
+            extractErrorMessage(error) ?? 'The request failed. Please try again.',
+            status,
+          );
         }
       }
       const failure = normalizeError(error);

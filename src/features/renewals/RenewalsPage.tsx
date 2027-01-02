@@ -95,19 +95,19 @@ export default function RenewalsPage() {
   const items = data.items;
   const paidItems = items.filter((r) => r.plan !== 'Free Trial');
   const todayItems = items.filter((r) => r.daysLeft === 0);
-  const next7Items = items.filter((r) => r.daysLeft >= 1 && r.daysLeft <= 7);
+  const next10Items = items.filter((r) => r.daysLeft >= 1 && r.daysLeft <= 10);
   const trialItems = items.filter((r) => r.plan === 'Free Trial');
   const unnotifiedItems = items.filter((r) => r.reminderStatus === 'Not notified');
 
   const renewalValue = paidItems.reduce((sum, r) => sum + r.inclGst, 0);
   const dueTodayValue = todayItems.reduce((sum, r) => sum + r.inclGst, 0);
-  const next7Value = next7Items.reduce((sum, r) => sum + r.inclGst, 0);
+  const next10Value = next10Items.reduce((sum, r) => sum + r.inclGst, 0);
 
   const tabRows =
     tab === 'today'
       ? todayItems
       : tab === 'week'
-        ? next7Items
+        ? next10Items
         : tab === 'trials'
           ? trialItems
           : tab === 'unnotified'
@@ -216,13 +216,13 @@ export default function RenewalsPage() {
 
         <article className="rn-card rn-kpi">
           <div className="rn-kpi-top">
-            <span>Next 7 days</span>
+            <span>Next 10 days</span>
             <i className="rn-kpi-icon amber">
               <Icon name="calendar" size={16} />
             </i>
           </div>
-          <strong>{next7Items.length}</strong>
-          <small>{formatInr(next7Value)} after today</small>
+          <strong>{next10Items.length}</strong>
+          <small>{formatInr(next10Value)} after today</small>
         </article>
 
         <article className="rn-card rn-kpi">
@@ -244,7 +244,7 @@ export default function RenewalsPage() {
             [
               ['all', `All plans (${items.length})`],
               ['today', `Today (${todayItems.length})`],
-              ['week', `Next 7 days (${next7Items.length})`],
+              ['week', `Next 10 days (${next10Items.length})`],
               ['trials', `Trials ending (${trialItems.length})`],
               ['unnotified', `Not notified (${unnotifiedItems.length})`],
             ] as const

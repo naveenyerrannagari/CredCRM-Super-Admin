@@ -136,7 +136,7 @@ function TenantRow({
 }
 
 export function TenantTable({ search }: { search: string }) {
-  const { data: accountList } = useTenantAccounts({ enabled: env.VITE_DATA_SOURCE !== 'api' });
+  const { data: accountList } = useTenantAccounts();
   const [filters, setFilters] = useState({ query: '', plan: '', status: '', sector: '' });
   const [hidden, setHidden] = useState<string[]>([]);
 

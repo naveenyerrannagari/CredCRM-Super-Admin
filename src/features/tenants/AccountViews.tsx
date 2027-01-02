@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { editTenantPath, tenantProfilePath } from '../../app/paths';
 import { Icon } from '../../shared/components/Icon';
+import { getTenantLogo } from './tenantLogo';
 import type { Account } from './tenants.mock';
 import type { DialogState } from './AccountDialog';
 
@@ -166,13 +167,32 @@ function Actions({
     </div>
   );
 }
-function Identity({ row }: { row: Account }) {
+function getInitials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]!.toUpperCase())
+    .join('');
+}
+function Identity({ row, showAvatar = false }: { row: Account; showAvatar?: boolean }) {
+  const logo = showAvatar ? getTenantLogo(row.id) : undefined;
   return (
-    <Link className="ta-tenant-link" to={tenantProfilePath(row.id)}>
-      <strong>{row.name}</strong>
-      <small>
-        {row.id} · •••• {row.digits}
-      </small>
+    <Link
+      className={showAvatar ? 'ta-tenant-link ta-tenant-identity' : 'ta-tenant-link'}
+      to={tenantProfilePath(row.id)}
+    >
+      {showAvatar && (
+        <span className="ta-logo-thumb" aria-hidden="true">
+          {logo ? <img src={logo} alt="" /> : getInitials(row.name)}
+        </span>
+      )}
+      <span>
+        <strong>{row.name}</strong>
+        <small>
+          {row.id} · •••• {row.digits}
+        </small>
+      </span>
     </Link>
   );
 }
@@ -237,7 +257,7 @@ export function AccountList({ rows, selected, toggle, open, onStatusChange, expo
                 />
               </td>
               <th scope="row">
-                <Identity row={row} />
+                <Identity row={row} showAvatar />
               </th>
               <td>
                 <Status row={row} />
@@ -304,13 +324,10 @@ export function AccountGrid({ rows, selected, toggle, open, onStatusChange, expo
               >
                 {checked ? (
                   <Icon name="check" />
+                ) : getTenantLogo(row.id) ? (
+                  <img className="ta-logo-avatar-img" src={getTenantLogo(row.id)} alt="" />
                 ) : (
-                  row.name
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((word) => word[0])
-                    .join('')
-                    .toUpperCase()
+                  getInitials(row.name)
                 )}
               </button>
               <Identity row={row} />

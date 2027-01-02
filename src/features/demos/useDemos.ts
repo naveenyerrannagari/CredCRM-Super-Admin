@@ -1,6 +1,6 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { env } from '../../config/env';
-import { loadDemos } from './demos.service';
+import { createDemo, loadDemos, type DemoRequest } from './demos.service';
 import type { DemoItem, DemosPayload } from './demos.types';
 
 const key = ['demos'] as const;
@@ -34,4 +34,18 @@ export function useDemos() {
   }
 
   return { ...query, scheduleDemo, updateDemo };
+}
+
+export function useScheduleDemo() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: DemoRequest) => createDemo(payload),
+    retry: false,
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: key }),
+        client.invalidateQueries({ queryKey: ['dashboard'] }),
+      ]);
+    },
+  });
 }

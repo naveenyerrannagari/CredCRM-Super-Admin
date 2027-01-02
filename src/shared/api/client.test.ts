@@ -149,3 +149,69 @@ it('triggers onUnauthorized on protected 401 even with an empty body', async () 
   ).rejects.toMatchObject({ status: 401, message: 'Please sign in again.' });
   expect(onUnauthorized).toHaveBeenCalledOnce();
 });
+it('returns backend validation message on POST /tenants 400 errors', async () => {
+  const client = createClient(config, { getAccessToken: () => 'jwt-token' });
+  await expect(
+    client.post(
+      '/tenants',
+      { name: 'Test' },
+      {
+        adapter: async (request) => {
+          expect(request.headers.get('Authorization')).toBe('Bearer jwt-token');
+          throw {
+            isAxiosError: true,
+            config: request,
+            response: {
+              status: 400,
+              data: {
+                success: false,
+                statusCode: 400,
+                message: 'Enter a 10-digit mobile number.',
+                data: null,
+              },
+            },
+          };
+        },
+      },
+    ),
+  ).rejects.toMatchObject({ status: 400, message: 'Enter a 10-digit mobile number.' });
+});
+it('returns backend message on POST /demos and PATCH invoice status 404 errors', async () => {
+  const client = createClient(config, { getAccessToken: () => 'jwt-token' });
+  await expect(
+    client.post(
+      '/demos',
+      { tenantId: 'TEN-999' },
+      {
+        adapter: async (request) => {
+          throw {
+            isAxiosError: true,
+            config: request,
+            response: {
+              status: 404,
+              data: { success: false, statusCode: 404, message: 'Tenant not found.', data: null },
+            },
+          };
+        },
+      },
+    ),
+  ).rejects.toMatchObject({ status: 404, message: 'Tenant not found.' });
+  await expect(
+    client.patch(
+      '/billing/invoices/INV-999/status',
+      { status: 'Paid' },
+      {
+        adapter: async (request) => {
+          throw {
+            isAxiosError: true,
+            config: request,
+            response: {
+              status: 404,
+              data: { success: false, statusCode: 404, message: 'Invoice not found.', data: null },
+            },
+          };
+        },
+      },
+    ),
+  ).rejects.toMatchObject({ status: 404, message: 'Invoice not found.' });
+});

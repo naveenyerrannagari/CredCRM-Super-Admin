@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { paths, tenantProfilePath } from '../../app/paths';
+import { env } from '../../config/env';
 import { Failure, Loading } from '../../shared/components/Feedback';
 import { Icon } from '../../shared/components/Icon';
 import { PageHeader } from '../../shared/components/PageHeader';
@@ -518,7 +519,7 @@ export default function DemosPage() {
           nextId={nextId}
           close={() => setShowSchedule(false)}
           onCreate={(demo) => {
-            scheduleDemo(demo);
+            if (env.VITE_DATA_SOURCE !== 'api') scheduleDemo(demo);
             setNotice(`Demo scheduled for ${demo.businessName}.`);
           }}
         />

@@ -37,7 +37,7 @@ export default function DashboardPage() {
   const { state } = useLocation();
   const navigate = useNavigate();
   const { data, isLoading, error, refetch } = useDashboard();
-  const { data: apiTenants } = useTenantAccounts({ enabled: env.VITE_DATA_SOURCE !== 'api' });
+  const { data: apiTenants } = useTenantAccounts();
   const [showSuccess, setShowSuccess] = useState(Boolean(state?.signedIn));
   useEffect(() => {
     if (state?.signedIn) void navigate(paths.dashboard, { replace: true, state: null });

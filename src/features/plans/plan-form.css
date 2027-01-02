@@ -326,11 +326,75 @@
 
 .pf-preview-card {
   border: var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+  background: #fff;
+  box-shadow: 0 4px 16px #122a4a0d;
+}
+.pf-preview-title {
+  min-width: 0;
+  flex: 1;
+}
+.pf-preview-state {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.pf-preview-state.is-draft {
+  background: #fef3c7;
+  color: #92400e;
+}
+.pf-preview-state.is-active {
+  background: #def8ef;
+  color: #00744e;
+}
+.pf-preview-price-box {
+  background: #f5f9ff;
+  border: 1px solid #e1ebfa;
   border-radius: 10px;
-  padding: 16px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 3px;
+}
+.pf-preview-features {
   display: grid;
   gap: 8px;
-  background: #fbfcfe;
+  padding-top: 10px;
+  border-top: 1px solid #e6ecf4;
+}
+.pf-preview-features-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--secondary);
+}
+.pf-preview-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pf-preview-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #eefaf4;
+  border: 1px solid #c5ebd7;
+  color: #0f6848;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.pf-preview-none {
+  font-size: 12px;
+  color: var(--secondary);
 }
 
 .pf-preview-head {
@@ -575,6 +639,755 @@
   .pf-grid-3,
   .pf-grid-2,
   .pf-features-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 4-step Plan Builder Wizard */
+.pf-wizard-card {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.pf-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 24px;
+  border-bottom: var(--line);
+  background: #fafcff;
+  overflow-x: auto;
+}
+.pf-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6c7c93;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pf-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: #e9eff7;
+  color: #5b6d85;
+}
+.pf-step.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+.pf-step.active .pf-step-num {
+  background: var(--accent);
+  color: #fff;
+}
+.pf-step.done {
+  color: #087443;
+}
+.pf-step.done .pf-step-num {
+  background: #dcfce7;
+  color: #087443;
+}
+.pf-step-head {
+  padding: 16px 24px 2px;
+}
+.pf-step-head h2 {
+  font-size: 19px;
+}
+.pf-step-head p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.pf-step-body {
+  display: grid;
+  gap: 14px;
+  padding: 16px 24px 22px;
+}
+.pf-step-body[hidden],
+.pf-step-inner[hidden] {
+  display: none !important;
+}
+.pf-stage-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(250px, 0.85fr);
+  gap: 18px;
+  padding: 14px 24px 18px;
+  align-items: start;
+}
+.pf-stage-form {
+  min-width: 0;
+}
+.pf-step-inner {
+  display: grid;
+  gap: 14px;
+}
+.pf-stage-preview {
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+}
+.pf-preview-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--secondary);
+}
+.pf-final-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 1.2fr);
+  gap: 20px;
+  align-items: start;
+}
+@container (width < 920px) {
+  .pf-stage-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pf-stage-preview {
+    position: static;
+  }
+}
+.pf-wizard-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: var(--line);
+  background: #fafcff;
+}
+.pf-wizard-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pf-step-indicator {
+  font-size: 12.5px;
+  color: var(--secondary);
+}
+.pf-btn-nav,
+.pf-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none !important;
+}
+.pf-btn-nav {
+  background: #1d5bc6;
+  color: #ffffff;
+  border: 1px solid #1d5bc6;
+  box-shadow: 0 1px 3px #1d5bc640;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+.pf-btn-nav:hover {
+  background: #15489f;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px #1d5bc645;
+}
+.pf-btn-secondary {
+  background: #fff;
+  color: var(--ink);
+  border: var(--line);
+}
+.pf-btn-secondary:hover {
+  background: var(--selected);
+}
+@container (width < 820px) {
+  .pf-final-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pf-step-indicator {
+    display: none;
+  }
+}
+
+/* Step 3: Wallet minimum & Drag-and-Drop Feature Tables */
+.pf-wallet-row {
+  max-width: 300px;
+}
+.pf-wallet-row > label {
+  display: grid;
+  gap: 5px;
+}
+.pf-wallet-row > label > span {
+  display: block;
+  font-size: 12px;
+  color: var(--secondary);
+  margin-bottom: 2px;
+}
+
+.pf-dnd-section {
+  display: grid;
+  gap: 10px;
+  padding-top: 4px;
+}
+.pf-dnd-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pf-dnd-label {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.pf-dnd-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+.pf-dnd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+.pf-dnd-divider {
+  display: grid;
+  place-items: center;
+  user-select: none;
+}
+.pf-dnd-divider > span {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: var(--line);
+  background: #fff;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px #122a4a12;
+}
+
+.pf-dnd-panel {
+  border: 1.5px solid #dbe4f0;
+  border-radius: 10px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 240px;
+  overflow: hidden;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
+}
+.pf-dnd-panel-selected {
+  border-color: #c5d9f8;
+  background: #fbfdff;
+}
+.pf-dnd-panel.is-over {
+  border-color: var(--accent);
+  border-style: dashed;
+  background: #eef4ff;
+  box-shadow: 0 0 0 3px #1d5bc61f;
+}
+
+.pf-dnd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: var(--line);
+  background: #f5f8fc;
+}
+.pf-dnd-panel-selected .pf-dnd-head {
+  background: #eef4ff;
+}
+.pf-dnd-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.pf-dnd-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+}
+.pf-dnd-count.is-selected {
+  background: var(--accent);
+  color: #fff;
+}
+
+.pf-dnd-bulk {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 5px 9px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+.pf-dnd-bulk:hover:not(:disabled) {
+  background: #dce8fc;
+}
+.pf-dnd-bulk-clear {
+  color: #b42318;
+}
+.pf-dnd-bulk-clear:hover:not(:disabled) {
+  background: #fee4e2;
+}
+.pf-dnd-bulk:disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+.pf-dnd-bulk.pf-dnd-bulk-primary {
+  background: #1d5bc6;
+  border-color: #1d5bc6;
+  color: #ffffff;
+  padding: 5px 12px;
+  box-shadow: 0 1px 3px #1d5bc640;
+}
+.pf-dnd-bulk.pf-dnd-bulk-primary:hover:not(:disabled) {
+  background: #15489f;
+  border-color: #15489f;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px #1d5bc645;
+}
+.pf-dnd-bulk.pf-dnd-bulk-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+.pf-dnd-bulk.pf-dnd-bulk-danger {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+  padding: 5px 12px;
+  box-shadow: 0 1px 3px #dc262640;
+}
+.pf-dnd-bulk.pf-dnd-bulk-danger:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px #dc262645;
+}
+.pf-dnd-bulk.pf-dnd-bulk-danger:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.pf-dnd-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: var(--line);
+  background: #fff;
+  color: #64748b;
+}
+.pf-dnd-search:focus-within {
+  background: #f8fbff;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.pf-dnd-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ink);
+  outline: none;
+}
+.pf-dnd-search input::placeholder {
+  color: #94a3b8;
+}
+.pf-dnd-search-clear {
+  border: 0;
+  background: #e2e8f0;
+  color: #475569;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+.pf-dnd-search-clear:hover {
+  background: #cbd5e1;
+  color: var(--ink);
+}
+
+.pf-dnd-scroll {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  max-height: clamp(240px, 44vh, 360px);
+  overflow: auto;
+}
+.pf-dnd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.pf-dnd-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--secondary);
+  padding: 8px 10px;
+  background: #fafcff;
+  border-bottom: var(--line);
+}
+.pf-dnd-col-check {
+  width: 34px;
+  text-align: center !important;
+  padding-left: 10px !important;
+  padding-right: 4px !important;
+}
+.pf-dnd-col-check input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.pf-dnd-col-grip {
+  width: 22px;
+  text-align: center !important;
+  padding-left: 2px !important;
+  padding-right: 4px !important;
+}
+.pf-dnd-col-act {
+  width: 82px;
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.pf-dnd-row {
+  cursor: grab;
+  background: #fff;
+  transition:
+    background-color 0.14s ease,
+    opacity 0.14s ease;
+}
+.pf-dnd-row:active {
+  cursor: grabbing;
+}
+.pf-dnd-row td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #edf2f7;
+  vertical-align: middle;
+}
+.pf-dnd-row:last-child td {
+  border-bottom: 0;
+}
+.pf-dnd-row:hover {
+  background: #f1f6ff;
+}
+.pf-dnd-row.is-selected {
+  background: #f7faff;
+}
+.pf-dnd-row.is-selected:hover {
+  background: #ecf3ff;
+}
+.pf-dnd-row.is-checked {
+  background: #e8f1ff;
+}
+.pf-dnd-row.is-checked-remove {
+  background: #fef2f2;
+}
+.pf-dnd-row.is-dragging {
+  opacity: 0.45;
+  background: #e0ebff;
+}
+
+.pf-dnd-grip {
+  display: inline-block;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1px;
+  user-select: none;
+}
+.pf-dnd-row:hover .pf-dnd-grip {
+  color: var(--accent);
+}
+.pf-dnd-name {
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.pf-dnd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+.pf-dnd-btn-add {
+  background: #eef4ff;
+  border-color: #c8dcfa;
+  color: #1d5bc6;
+}
+.pf-dnd-btn-add:hover {
+  background: #1d5bc6;
+  border-color: #1d5bc6;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 5px #1d5bc633;
+}
+.pf-dnd-btn-remove {
+  background: #fff5f5;
+  border-color: #f5c2c7;
+  color: #dc2626;
+}
+.pf-dnd-btn-remove:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 5px #dc262633;
+}
+
+.pf-dnd-empty {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 5px;
+  padding: 28px 16px;
+  margin: 12px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 8px;
+  color: var(--secondary);
+  font-size: 12px;
+  background: #fafcff;
+}
+.pf-dnd-empty strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+.pf-dnd-empty.is-drop-hint {
+  border-color: #93b8f0;
+  background: #f3f8ff;
+}
+.pf-dnd-empty-reset {
+  justify-self: center;
+  margin-top: 4px;
+  border: var(--line);
+  background: #fff;
+  color: var(--accent);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pf-dnd-empty-reset:hover {
+  background: #eef4ff;
+  border-color: #c8dcfa;
+}
+
+@container (width < 880px) {
+  .pf-dnd-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pf-dnd-divider {
+    transform: rotate(90deg);
+    padding: 0;
+    height: 18px;
+  }
+}
+
+/* Step 4: Review & Create Panel */
+.pf-review-panel {
+  display: grid;
+  gap: 14px;
+}
+.pf-review-cards {
+  display: grid;
+  gap: 12px;
+}
+.pf-review-box {
+  border: var(--line);
+  border-radius: 10px;
+  background: #fbfdff;
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+  transition: border-color 0.15s ease;
+}
+.pf-review-box:hover {
+  border-color: #bfd3f6;
+}
+.pf-review-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e9eff7;
+  font-size: 13px;
+  color: var(--ink);
+}
+.pf-review-edit {
+  border: 1px solid #cfe0fa;
+  background: #eef4ff;
+  color: #1d5bc6;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pf-review-edit:hover {
+  background: #1d5bc6;
+  border-color: #1d5bc6;
+  color: #ffffff;
+}
+.pf-review-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 14px;
+  font-size: 12.5px;
+}
+.pf-review-list-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pf-review-list > div {
+  display: grid;
+  gap: 2px;
+}
+.pf-review-list dt {
+  font-size: 11px;
+  color: var(--secondary);
+}
+.pf-review-list dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pf-review-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
+  border-radius: 9px;
+  background: #eef4ff;
+  border: 1px solid #c8dcfa;
+  color: #1a4180;
+  font-size: 12.5px;
+}
+.pf-edit-status {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: var(--line);
+  border-radius: 10px;
+  background: #fbfdff;
+}
+.pf-review-actions {
+  display: grid;
+  gap: 8px;
+}
+.pf-btn-create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border-radius: 8px;
+  border: 1px solid #1d5bc6;
+  background: #1d5bc6;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 6px #1d5bc638;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+.pf-btn-create:hover {
+  background: #15489f;
+  border-color: #15489f;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px #1d5bc645;
+}
+@container (width < 720px) {
+  .pf-review-list {
     grid-template-columns: minmax(0, 1fr);
   }
 }

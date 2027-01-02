@@ -1,6 +1,6 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { env } from '../../config/env';
-import { loadTenants } from './tenants.service';
+import { createTenant, loadTenants, type TenantRequest } from './tenants.service';
 import { accounts, type Account } from './tenants.mock';
 
 const key = ['tenant-accounts'] as const;
@@ -38,4 +38,20 @@ export function useTenantAccounts(options: { enabled?: boolean } = {}) {
     create,
     update,
   };
+}
+
+export function useCreateTenant() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: TenantRequest) => createTenant(payload),
+    retry: false,
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: key }),
+        client.invalidateQueries({ queryKey: ['subscriptions'] }),
+        client.invalidateQueries({ queryKey: ['renewals'] }),
+        client.invalidateQueries({ queryKey: ['dashboard'] }),
+      ]);
+    },
+  });
 }

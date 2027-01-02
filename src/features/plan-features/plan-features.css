@@ -1,0 +1,344 @@
+.pf {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pf-count-badge {
+  background: #ecf3ff;
+  color: #164ea3;
+  padding: 3px 12px;
+  font-size: 11.5px;
+  border-radius: 18px;
+}
+.pf-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pf-card {
+  background: var(--surface);
+  border: var(--line);
+  border-radius: 9px;
+  box-shadow: 0 1px 2px #1d36500c;
+}
+.pf button,
+.pf select,
+.pf input:not([type='checkbox']) {
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ink);
+  border: var(--line);
+  border-radius: 6px;
+  background: white;
+  min-height: 36px;
+  padding: 0 12px;
+}
+.pf button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.15s;
+}
+.pf button:hover:enabled {
+  background: var(--selected);
+}
+.pf button:disabled {
+  color: #8490a0;
+  cursor: default;
+}
+.pf .pf-btn-primary,
+.pf button[aria-current] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.pf .pf-btn-primary:hover:enabled,
+.pf button[aria-current]:hover:enabled {
+  background: #16499f;
+}
+.pf-totals {
+  display: grid;
+  grid-template-columns: 1fr repeat(4, 1fr);
+  min-height: 44px;
+  overflow: hidden;
+}
+.pf-totals button {
+  border: 0;
+  border-left: var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: 6px 18px;
+  justify-content: flex-start;
+  color: #546887;
+  font-size: 13px;
+  gap: 8px;
+  min-height: 44px;
+}
+.pf-totals button:first-child {
+  border-left: 0;
+  color: var(--ink);
+}
+.pf-totals button[aria-pressed='true'] {
+  background: #f0f6ff;
+  color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.pf-totals b {
+  font-size: 19px;
+  margin-left: auto;
+  color: var(--ink);
+}
+.pf-totals i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.pf-dot-enabled {
+  background: #18a179;
+}
+.pf-dot-basic {
+  background: #215bc8;
+}
+.pf-dot-premium {
+  background: #8b3fd1;
+}
+.pf-dot-pro {
+  background: #0b9086;
+}
+.pf-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.8fr) 1fr 1fr 78px 78px;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.pf-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.pf-search svg {
+  position: absolute;
+  left: 10px;
+  color: var(--secondary);
+  pointer-events: none;
+}
+.pf-search input {
+  width: 100%;
+  padding-left: 32px;
+}
+.pf-table-wrap {
+  overflow-x: auto;
+}
+.pf table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 13px;
+}
+.pf thead th {
+  background: #edf2f9;
+  color: #1e3354;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-bottom: 1.5px solid #cfdbe9;
+  white-space: nowrap;
+}
+.pf thead th:first-child {
+  border-top-left-radius: 9px;
+}
+.pf thead th:last-child {
+  border-top-right-radius: 9px;
+  text-align: right;
+  padding-right: 16px;
+}
+.pf tbody tr {
+  height: 46px;
+}
+.pf tbody td {
+  padding: 8px 14px;
+  border-bottom: 1px solid #e0e6ed;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.pf tbody td:last-child {
+  text-align: right;
+  padding-right: 16px;
+}
+.pf tbody tr:last-child td {
+  border-bottom: 0;
+}
+.pf tbody tr:hover {
+  background: #f5f9ff;
+}
+.pf-version {
+  font-weight: 700;
+  color: var(--ink);
+}
+.pf-version small {
+  display: block;
+  font-weight: 500;
+  font-size: 11px;
+  color: #5b6d85;
+}
+.pf-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 16px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 0;
+  cursor: pointer;
+}
+.pf-pill.yes {
+  background: #def8ef;
+  color: #00744e;
+}
+.pf-pill.no {
+  background: #f1f4f8;
+  color: #5b6b82;
+}
+.pf-reset {
+  font-size: 12px;
+  color: #3d526e;
+  font-weight: 500;
+}
+.pf-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pf-row-actions button {
+  min-height: 29px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+.pf-empty {
+  padding: 28px;
+  margin: 0;
+  text-align: center;
+  color: var(--secondary);
+}
+.pf-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  border-top: 1px solid #e0e6ed;
+  font-size: 12px;
+  color: #52657e;
+  min-height: 46px;
+}
+.pf-pages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pf-pages button {
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+}
+.pf-dialog {
+  width: min(92vw, 500px);
+  padding: 22px;
+  border: var(--line);
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 18px 48px #10203a2e;
+}
+.pf-dialog::backdrop {
+  background: #0d1c3566;
+}
+.pf-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.pf-dialog-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.pf-dialog-head button {
+  min-height: 30px;
+  width: 30px;
+  padding: 0;
+  font-size: 18px;
+  border: 0;
+  background: transparent;
+}
+.pf-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  margin: 0 0 18px;
+}
+.pf-detail-grid dt {
+  font-size: 11.5px;
+  color: var(--secondary);
+}
+.pf-detail-grid dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.pf-form {
+  display: grid;
+  gap: 12px;
+}
+.pf-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pf-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+}
+.pf-check-row {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.pf-check-row input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.pf-dialog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+@media (max-width: 900px) {
+  .pf-totals {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .pf-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pf-search {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 600px) {
+  .pf-detail-grid,
+  .pf-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

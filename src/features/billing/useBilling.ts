@@ -1,6 +1,11 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { env } from '../../config/env';
-import { loadBilling } from './billing.service';
+import {
+  createInvoiceRequest,
+  loadBilling,
+  updateInvoiceStatusRequest,
+  type InvoiceRequest,
+} from './billing.service';
 import type { BillingPayload, InvoiceItem, InvoiceStatus } from './billing.types';
 
 const key = ['billing'] as const;
@@ -34,4 +39,27 @@ export function useBilling() {
   }
 
   return { ...query, createInvoice, updateStatus };
+}
+
+export function useCreateInvoice() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: InvoiceRequest) => createInvoiceRequest(payload),
+    retry: false,
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: key });
+    },
+  });
+}
+
+export function useUpdateInvoiceStatus() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: InvoiceStatus }) =>
+      updateInvoiceStatusRequest(id, status),
+    retry: false,
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: key });
+    },
+  });
 }

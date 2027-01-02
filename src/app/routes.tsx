@@ -9,9 +9,11 @@ const DashboardPage = lazy(() => import('../features/dashboard/DashboardPage'));
 const TenantAccountsPage = lazy(() => import('../features/tenants/TenantAccountsPage'));
 const AddTenantPage = lazy(() => import('../features/tenants/AddTenantPage'));
 const TenantProfilePage = lazy(() => import('../features/tenants/TenantProfilePage'));
+const TenantContactsPage = lazy(() => import('../features/tenant-contacts/TenantContactsPage'));
 const DemosPage = lazy(() => import('../features/demos/DemosPage'));
 const SubscriptionsPage = lazy(() => import('../features/subscriptions/SubscriptionsPage'));
 const PlansPricingPage = lazy(() => import('../features/plans/PlansPricingPage'));
+const PlanFeaturesPage = lazy(() => import('../features/plan-features/PlanFeaturesPage'));
 const PlanFormPage = lazy(() => import('../features/plans/PlanFormPage'));
 const RenewalsPage = lazy(() => import('../features/renewals/RenewalsPage'));
 const BillingInvoicesPage = lazy(() => import('../features/billing/BillingInvoicesPage'));
@@ -86,6 +88,15 @@ export const routes: RouteObject[] = [
         errorElement: <RouteError />,
       },
       {
+        path: paths.tenantContacts,
+        element: (
+          <Suspense fallback={<Loading />}>
+            <TenantContactsPage />
+          </Suspense>
+        ),
+        errorElement: <RouteError />,
+      },
+      {
         path: paths.demos,
         element: (
           <Suspense fallback={<Loading />}>
@@ -108,6 +119,15 @@ export const routes: RouteObject[] = [
         element: (
           <Suspense fallback={<Loading />}>
             <PlansPricingPage />
+          </Suspense>
+        ),
+        errorElement: <RouteError />,
+      },
+      {
+        path: paths.planFeatures,
+        element: (
+          <Suspense fallback={<Loading />}>
+            <PlanFeaturesPage />
           </Suspense>
         ),
         errorElement: <RouteError />,

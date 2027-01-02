@@ -108,7 +108,14 @@ export default function TenantAccountsPage() {
   const { key, state } = useLocation();
   const navigate = useNavigate();
   const { data, isLoading, error, refetch, update } = useTenantAccounts();
-  const [created, setCreated] = useState(() => data.find((row) => row.id === state?.createdId));
+  const [created, setCreated] = useState<
+    { id: string; name: string; status: Account['status'] } | undefined
+  >(
+    () =>
+      (state?.createdTenant as
+        { id: string; name: string; status: Account['status'] } | undefined) ??
+      data.find((row) => row.id === state?.createdId),
+  );
   const [updated, setUpdated] = useState(() => data.find((row) => row.id === state?.updatedId));
   const [apiNotice, setApiNotice] = useState('');
   useEffect(() => {
@@ -117,7 +124,7 @@ export default function TenantAccountsPage() {
     return () => clearTimeout(timer);
   }, [apiNotice]);
   useEffect(() => {
-    if (state?.createdId || state?.updatedId) {
+    if (state?.createdId || state?.createdTenant || state?.updatedId) {
       void navigate(paths.tenants, { replace: true, state: null });
     }
   }, [state, navigate]);

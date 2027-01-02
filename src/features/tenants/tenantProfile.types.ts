@@ -85,8 +85,11 @@ export interface TenantProfile {
   businessName: string;
   contactName: string;
   mobile: string;
+  mobileFull?: string;
   email: string;
+  emailFull?: string;
   gstin: string;
+  gstinFull?: string;
   city: string;
   region: string;
   apiAccess: boolean;

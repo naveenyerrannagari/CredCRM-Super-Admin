@@ -140,26 +140,46 @@ it('validates onboarding from Dashboard and shows the new pending tenant with co
   startSession(testEmail, false);
   const router = openRoute('/dashboard');
   fireEvent.click(await screen.findByText('Add Tenant'));
-  const create = await screen.findByText('Create Tenant Account');
+  await screen.findByRole('heading', { name: 'Organization details' });
   expect(router.state.location.pathname).toBe('/tenants/new');
-  fireEvent.click(create);
+  fireEvent.click(screen.getByRole('button', { name: 'Continue →' }));
   await screen.findByText('Enter a 10-digit mobile number.');
   expect(screen.queryByText('Tenant Account is Created')).toBeNull();
+
+  // Step 1: Organization
   for (const [label, value] of Object.entries({
     'Business Name': 'Sample Lending',
     'Primary Contact Person': 'Sample Contact',
     'Mobile Number': '9999999999',
     'Email Address': 'sample@example.com',
+  })) {
+    fireEvent.change(screen.getByLabelText(label, { exact: false }), { target: { value } });
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Continue →' }));
+
+  // Step 2: Business & Address
+  await screen.findByRole('heading', { name: 'Business & address details' });
+  for (const [label, value] of Object.entries({
     GSTIN: '22ABCDE1234A1Z5',
     City: 'Gaya',
     State: 'Bihar',
     'Registered Address': 'Example Road',
-    'Initial Wallet Deposit (₹)': '500',
   })) {
     fireEvent.change(screen.getByLabelText(label, { exact: false }), { target: { value } });
   }
+  fireEvent.click(screen.getByRole('button', { name: 'Continue →' }));
+
+  // Step 3: Choose plan
+  await screen.findByRole('heading', { name: 'Subscription & payment' });
+  fireEvent.change(screen.getByLabelText('Initial Wallet Deposit (₹)', { exact: false }), {
+    target: { value: '500' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue →' }));
+
+  // Step 4: Review & Provisioning
+  await screen.findByRole('heading', { name: 'Review & provisioning' });
   fireEvent.click(screen.getByLabelText('Pending Approval / On Hold'));
-  fireEvent.click(create);
+  fireEvent.click(screen.getByRole('button', { name: 'Create Tenant Account' }));
   await screen.findByText('Tenant Account is Created');
   expect(router.state.location.pathname).toBe('/tenants');
   expect(screen.getByText('Sample Lending')).toBeTruthy();

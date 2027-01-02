@@ -167,6 +167,45 @@
   min-width: 0;
 }
 
+.tp-secret-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  max-width: 170px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.tp-info-grid > div:nth-child(4) .tp-secret-cell {
+  max-width: 215px;
+}
+.tp-secret-cell > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp .tp-eye-btn {
+  min-height: 24px;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #64748b;
+  flex: none;
+  cursor: pointer;
+}
+.tp .tp-eye-btn:hover {
+  background: #eef4ff;
+  color: var(--accent);
+}
+.tp .tp-eye-btn[aria-pressed='true'] {
+  color: var(--accent);
+  background: #eef4ff;
+}
+
 .tp-card {
   background: var(--surface);
   border: var(--line);

@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { paths, tenantProfilePath } from '../../app/paths';
+import { env } from '../../config/env';
+import { RequestError } from '../../shared/api/errors';
 import { useTenantAccounts } from '../tenants/useTenantAccounts';
 import { demoIntents, demoReps, demoStatuses } from './demos.mock';
 import type { ConversionIntent, DemoItem, DemoStatus } from './demos.types';
+import { useScheduleDemo } from './useDemos';
 
 const paidPlans = [
   { name: 'Basic', monthly: 588.82, yearly: 5888.2 },
@@ -43,20 +46,48 @@ export function ScheduleDemoDialog({
   const ref = useRef<HTMLDialogElement>(null);
   useSafeModal(ref);
   const { data: accounts } = useTenantAccounts();
+  const scheduleMutation = useScheduleDemo();
+  const todayIso = new Date().toISOString().slice(0, 10);
 
   const [tenantId, setTenantId] = useState(accounts[0]?.id ?? '');
-  const [date, setDate] = useState('2026-12-28');
+  const [date, setDate] = useState(env.VITE_DATA_SOURCE === 'api' ? todayIso : '2026-12-28');
   const [time, setTime] = useState('11:00 AM');
   const [contactName, setContactName] = useState('');
   const [phone, setPhone] = useState('');
   const [assignedTo, setAssignedTo] = useState<string>(demoReps[0]);
   const [remarks, setRemarks] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const selected = accounts.find((a) => a.id === tenantId) ?? accounts[0];
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!selected) return;
+    if (scheduleMutation.isPending) return;
+    if (!selected) {
+      setErrorMsg('Please select a tenant account.');
+      return;
+    }
+    setErrorMsg('');
+    if (env.VITE_DATA_SOURCE === 'api') {
+      try {
+        const created = await scheduleMutation.mutateAsync({
+          tenantId: selected.id,
+          date,
+          time,
+          assignedTo,
+          ...(contactName.trim() ? { contactName: contactName.trim() } : {}),
+          ...(phone.trim() ? { phone: phone.trim() } : {}),
+          ...(remarks.trim() ? { remarks: remarks.trim() } : {}),
+        });
+        onCreate(created);
+        close();
+      } catch (err) {
+        setErrorMsg(
+          err instanceof RequestError ? err.message : 'Unable to schedule demo. Please try again.',
+        );
+      }
+      return;
+    }
     onCreate({
       id: nextId,
       tenantId: selected.id,
@@ -82,10 +113,16 @@ export function ScheduleDemoDialog({
           ×
         </button>
       </div>
-      <form className="dm-form" onSubmit={handleSubmit}>
+      <form className="dm-form" onSubmit={(e) => void handleSubmit(e)}>
+        {errorMsg && (
+          <p role="alert" style={{ color: '#b42318', margin: 0, fontSize: '13px' }}>
+            {errorMsg}
+          </p>
+        )}
         <label>
           <span>Tenant account</span>
-          <select value={tenantId} onChange={(e) => setTenantId(e.target.value)}>
+          <select value={selected?.id ?? ''} onChange={(e) => setTenantId(e.target.value)} required>
+            {!accounts.length && <option value="">No tenants available</option>}
             {accounts.map((acc) => (
               <option key={acc.id} value={acc.id}>
                 {acc.name} ({acc.id})
@@ -150,8 +187,8 @@ export function ScheduleDemoDialog({
           <button type="button" onClick={close}>
             Cancel
           </button>
-          <button type="submit" className="dm-btn-primary">
-            Schedule Demo
+          <button type="submit" className="dm-btn-primary" disabled={scheduleMutation.isPending}>
+            {scheduleMutation.isPending ? 'Scheduling…' : 'Schedule Demo'}
           </button>
         </div>
       </form>

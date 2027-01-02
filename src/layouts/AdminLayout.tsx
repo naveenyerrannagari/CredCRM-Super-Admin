@@ -72,6 +72,14 @@ function Sidebar({
           <Icon name="building" size={18} />
           Tenants
         </NavLink>
+        <NavLink
+          to={paths.tenantContacts}
+          onClick={onNavigate}
+          className={activeFor(paths.tenantContacts)}
+        >
+          <Icon name="person" size={18} />
+          Tenant Contacts
+        </NavLink>
         <NavLink to={paths.demos} onClick={onNavigate} className={activeFor(paths.demos)}>
           <Icon name="calendar" size={18} />
           Demos
@@ -88,6 +96,14 @@ function Sidebar({
         <NavLink to={paths.plans} onClick={onNavigate} className={activeFor(paths.plans)}>
           <Icon name="layers" size={18} />
           Plans &amp; Pricing
+        </NavLink>
+        <NavLink
+          to={paths.planFeatures}
+          onClick={onNavigate}
+          className={activeFor(paths.planFeatures)}
+        >
+          <Icon name="grid" size={18} />
+          Plan Features
         </NavLink>
         <NavLink to={paths.renewals} onClick={onNavigate} className={activeFor(paths.renewals)}>
           <Icon name="history" size={18} />
@@ -151,9 +167,11 @@ function Header({
     };
   }, []);
   const accounts = useMatch(paths.tenants + '/*');
+  const contacts = useMatch(paths.tenantContacts + '/*');
   const demos = useMatch(paths.demos + '/*');
   const subscriptions = useMatch(paths.subscriptions + '/*');
   const plans = useMatch(paths.plans + '/*');
+  const planFeatures = useMatch(paths.planFeatures + '/*');
   const renewals = useMatch(paths.renewals + '/*');
   const billing = useMatch(paths.billing + '/*');
   const activityLogs = useMatch(paths.activityLogs + '/*');
@@ -163,15 +181,19 @@ function Header({
       ? 'Search business, invoice number or GSTIN'
       : renewals
         ? 'Search renewals or tenant ID'
-        : plans
-          ? 'Search plans or pricing tiers'
-          : subscriptions
-            ? 'Search subscriptions, tenants or gateways'
-            : demos
-              ? 'Search demo bookings, tenants, reps'
-              : accounts
-                ? 'Search by tenant name or ID'
-                : 'Search by tenant name, ID, or domain';
+        : planFeatures
+          ? 'Search plan version or feature'
+          : plans
+            ? 'Search plans or pricing tiers'
+            : subscriptions
+              ? 'Search subscriptions, tenants or gateways'
+              : demos
+                ? 'Search demo bookings, tenants, reps'
+                : contacts
+                  ? 'Search contacts, tenant ID, or email'
+                  : accounts
+                    ? 'Search by tenant name or ID'
+                    : 'Search by tenant name, ID, or domain';
   const sessionUser = getSessionUser();
   const displayName = sessionUser?.name || sessionUser?.email || profile.name;
   const displayInitials = sessionUser?.name

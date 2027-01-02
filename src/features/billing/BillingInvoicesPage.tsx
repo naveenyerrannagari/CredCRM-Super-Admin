@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { paths, tenantProfilePath } from '../../app/paths';
+import { env } from '../../config/env';
 import { Failure, Loading } from '../../shared/components/Feedback';
 import { Icon } from '../../shared/components/Icon';
 import { PageHeader } from '../../shared/components/PageHeader';
 import { downloadCsv } from '../../shared/downloadCsv';
-import { GenerateInvoiceDialog, InvoicePreviewDialog } from './BillingDialogs';
+import { GenerateInvoiceDialog, InvoicePreviewDialog, SendInvoiceDialog } from './BillingDialogs';
 import type { InvoiceItem } from './billing.types';
 import { useBilling } from './useBilling';
 import './billing.css';
@@ -101,6 +102,7 @@ export default function BillingInvoicesPage() {
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [previewInvoice, setPreviewInvoice] = useState<InvoiceItem | null>(null);
+  const [sendTarget, setSendTarget] = useState<InvoiceItem | null>(null);
   const [showGenerate, setShowGenerate] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -492,9 +494,7 @@ export default function BillingInvoicesPage() {
                         <button
                           type="button"
                           className="bi-send-btn"
-                          onClick={() =>
-                            setNotice(`Invoice ${inv.invoiceNumber} sent to ${inv.businessName}.`)
-                          }
+                          onClick={() => setSendTarget(inv)}
                         >
                           <Icon name="send" size={14} />
                           Send
@@ -588,10 +588,22 @@ export default function BillingInvoicesPage() {
           invoice={previewInvoice}
           close={() => setPreviewInvoice(null)}
           onDownload={(inv) => exportInvoicesCsv([inv], `${inv.invoiceNumber.toLowerCase()}.csv`)}
-          onMarkPaid={(id) => {
-            updateStatus(id, 'Paid');
-            setNotice(`Invoice ${previewInvoice.invoiceNumber} marked as Paid.`);
+          onStatusUpdated={(updated) => {
+            if (env.VITE_DATA_SOURCE !== 'api') updateStatus(updated.id, updated.status);
+            setNotice(`Invoice ${updated.invoiceNumber} marked as ${updated.status}.`);
           }}
+        />
+      )}
+
+      {sendTarget && (
+        <SendInvoiceDialog
+          invoice={sendTarget}
+          close={() => setSendTarget(null)}
+          onSend={(channel) =>
+            setNotice(
+              `Invoice ${sendTarget.invoiceNumber} sent via ${channel} to ${sendTarget.businessName}.`,
+            )
+          }
         />
       )}
 
@@ -600,7 +612,7 @@ export default function BillingInvoicesPage() {
           nextSeq={nextSeq}
           close={() => setShowGenerate(false)}
           onCreate={(inv) => {
-            createInvoice(inv);
+            if (env.VITE_DATA_SOURCE !== 'api') createInvoice(inv);
             setNotice(`Invoice ${inv.invoiceNumber} created for ${inv.businessName}.`);
           }}
         />
